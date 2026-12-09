@@ -1197,15 +1197,18 @@ export default function LibraryPage() {
   //
   // Every record is pulled, whichever tracker it belongs to: `fetchTrack` resolves the tracker from
   // the record itself, so a title linked to two of them refreshes both.
+  // Worked out per render rather than inside the refresh, so the one toolbar button can tell whether
+  // there is anything to refresh before it is pressed.
+  const trackRecordIds = [...new Set(
+    [
+      ...(data?.mangas.nodes ?? []).flatMap((item) => item.trackRecords.nodes),
+      ...(unreadData?.mangas.nodes ?? []).flatMap((node) => node.trackRecords.nodes),
+    ]
+      .map((record) => record.id),
+  )]
   const refreshTracking = async () => {
     if (syncState) return
-    const recordIds = [...new Set(
-      [
-        ...(data?.mangas.nodes ?? []).flatMap((item) => item.trackRecords.nodes),
-        ...(unreadData?.mangas.nodes ?? []).flatMap((node) => node.trackRecords.nodes),
-      ]
-        .map((record) => record.id),
-    )]
+    const recordIds = trackRecordIds
     if (recordIds.length === 0) return
     setSyncError(null)
     setSyncNotice(null)
@@ -1260,7 +1263,7 @@ export default function LibraryPage() {
   // already count, and there is no server-side automatic equivalent to offer.
   //
   // Entries with no bound source are skipped rather than swept: their unread number comes from
-  // AniList (total − read), not from a source, and refreshing that is what the AniList button does.
+  // AniList (total − read), not from a source, and refreshing that is the tracker half of the update button.
   // Completed series are skipped for a different reason — see sweepIds — and both are accounted for
   // in the notice, so a smaller total reads as deliberate rather than as titles having gone missing.
   const checkForNewChapters = async () => {
@@ -1377,6 +1380,20 @@ export default function LibraryPage() {
       else next.add(mangaId)
       return next
     })
+  }
+
+  // One button, both jobs, in the order that makes the answer true: progress comes back from the
+  // trackers first, then the sources are asked for new chapters. The sweep is reached through a ref
+  // because the refresh refetches the library on its way out, and the sweep should run on the render
+  // that came back rather than on the one the button was pressed in.
+  const sweepRef = useRef(checkForNewChapters)
+  useEffect(() => { sweepRef.current = checkForNewChapters })
+  const canSweep = sweepIds.length > 0 && Boolean(unreadData)
+  const libraryBusy = syncState !== null || updateState !== null
+  const updateLibrary = async () => {
+    if (libraryBusy) return
+    await refreshTracking()
+    await sweepRef.current()
   }
 
   const removeSelected = async () => {
@@ -1980,7 +1997,7 @@ export default function LibraryPage() {
                   title={chosenSources === '' ? t('Filter by source') : t('Showing {sources}', { sources: chosenSources })}
                 >
                   {/* Stacked plates: the catalogues a shelf is drawn from, which is not something any
-                      of the arrows, lists or clouds beside it could be mistaken for. */}
+                      of the arrows or lists beside it could be mistaken for. */}
                   <svg viewBox="0 0 24 24" aria-hidden="true" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="m12 3.5 8.5 4.25L12 12 3.5 7.75Z" />
                     <path d="m3.5 12 8.5 4.25L20.5 12" />
@@ -2060,38 +2077,32 @@ export default function LibraryPage() {
                 <path d="m17 5 1.6 1.6L22 3.2M17 18l1.6 1.6L22 16.2" />
               </svg>
             </button>
-            {/* Held until the bound sources' chapters are in: "new" is measured against that count,
-                and sweeping before it arrives would measure against zero and report every chapter
-                the library already has as new. */}
+            {/* Refresh and check for new chapters, as one control. They used to be a cloud and a pair of
+                arrows side by side, and nobody reaches for one without wanting the other. The sweep
+                is held until the bound sources' chapters are in: "new" is measured against that
+                count, and sweeping before it arrives would report every chapter already there as new.
+                The arrows run clockwise, the way the icon spins while it works. */}
             <button
               type="button"
-              className={`library-sync-button${updateState ? ' loading' : ''}`}
-              onClick={checkForNewChapters}
-              disabled={updateState !== null || sweepIds.length === 0 || !unreadData}
-              aria-label={updateState
-                ? t('Checking source {done} of {total} for new chapters', { done: updateState.done, total: updateState.total })
-                : t('Check sources for new chapters')}
-              title={updateState ? t('Checking {done}/{total}', { done: updateState.done, total: updateState.total }) : t('Check for new chapters')}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M7 17.5a4.5 4.5 0 0 1-.7-8.95 6 6 0 0 1 11.55 1.5A3.75 3.75 0 0 1 17.4 17.5" />
-                <path d="M12 11v8m0 0 2.6-2.6M12 19l-2.6-2.6" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              className={`library-sync-button${syncState ? ' loading' : ''}`}
-              onClick={refreshTracking}
-              disabled={syncState !== null}
+              className={`library-sync-button${libraryBusy ? ' loading' : ''}`}
+              onClick={updateLibrary}
+              disabled={libraryBusy || (trackRecordIds.length === 0 && !canSweep)}
               aria-label={syncState
                 ? t('Syncing {done} of {total} from AniList', { done: syncState.done, total: syncState.total })
-                : t('Refresh progress from AniList')}
-              title={syncState ? t('Syncing {done}/{total}', { done: syncState.done, total: syncState.total }) : t('Refresh from AniList')}
+                : updateState
+                  ? t('Checking source {done} of {total} for new chapters', { done: updateState.done, total: updateState.total })
+                  : t('Refresh progress and check sources for new chapters')}
+              title={syncState
+                ? t('Syncing {done}/{total}', { done: syncState.done, total: syncState.total })
+                : updateState
+                  ? t('Checking {done}/{total}', { done: updateState.done, total: updateState.total })
+                  : t('Update library')}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 4v5h-5" />
-                <path d="M3 20v-5h5" />
-                <path d="M19 9a8 8 0 0 0-14-3L3 9M21 15l-2 3a8 8 0 0 1-14-3" />
+                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+                <path d="M21 3v5h-5" />
+                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+                <path d="M8 16H3v5" />
               </svg>
             </button>
           </div>
