@@ -1,5 +1,5 @@
 {
-  "$comment": "The built-in extension catalogue, replacing the keiyoushi APK index the old server downloaded at runtime. One entry per module in src/sources/sites; the GraphQL layer serves this list but ignores any entry whose pkgName the registry does not know, so drift can only ever hide a source, never invent one. Ids are decimal Longs as strings, stable forever: they are stored on every manga row and in the client's saved searches. Never reuse or renumber one. 1000000000000000007 (MANGA Plus) and 1000000000000000008 (Bato.to) are burnt, not free — see the notes at the end.",
+  "$comment": "The built-in extension catalogue, replacing the keiyoushi APK index the old server downloaded at runtime. One entry per module in src/sources/sites; the GraphQL layer serves this list but ignores any entry whose pkgName the registry does not know, so drift can only ever hide a source, never invent one. Ids are decimal Longs as strings, stable forever: they are stored on every manga row and in the client's saved searches. Never reuse or renumber one. 1000000000000000005 (Asura Scans, retired), 1000000000000000007 (MANGA Plus) and 1000000000000000008 (Bato.to) are burnt, not free — see the notes at the end.",
   "name": "Built-in",
   "indexUrl": "builtin:stremio4manga",
   "extensions": [
