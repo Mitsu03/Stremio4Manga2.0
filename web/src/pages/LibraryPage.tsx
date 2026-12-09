@@ -1197,18 +1197,33 @@ export default function LibraryPage() {
   //
   // Every record is pulled, whichever tracker it belongs to: `fetchTrack` resolves the tracker from
   // the record itself, so a title linked to two of them refreshes both.
-  // Worked out per render rather than inside the refresh, so the one toolbar button can tell whether
-  // there is anything to refresh before it is pressed.
-  const trackRecordIds = [...new Set(
-    [
-      ...(data?.mangas.nodes ?? []).flatMap((item) => item.trackRecords.nodes),
-      ...(unreadData?.mangas.nodes ?? []).flatMap((node) => node.trackRecords.nodes),
-    ]
-      .map((record) => record.id),
-  )]
-  const refreshTracking = async () => {
+  // The update follows the shelves on screen: `scope` is the entry ids they show, and a row belongs
+  // to it when it is one of those entries or reads from the same bound source as one (a series can
+  // have several library rows, and deduplicateLibrary only showed one of them). The bound sources
+  // come along for the reason the comment above gives. Worked out per render, not inside the
+  // refresh, so the toolbar button can tell whether there is anything to refresh before it is pressed.
+  const scopedBoundIds = (scope: ReadonlySet<number>) =>
+    new Set([...scope].flatMap((id) => {
+      const bound = boundByManga.get(id)
+      return bound === undefined ? [] : [bound]
+    }))
+  const scopedTrackRecordIds = (scope: ReadonlySet<number>) => {
+    const bound = scopedBoundIds(scope)
+    return [...new Set(
+      [
+        ...(data?.mangas.nodes ?? [])
+          .filter((item) => scope.has(item.id) || bound.has(boundByManga.get(item.id) ?? -1))
+          .flatMap((item) => item.trackRecords.nodes),
+        ...(unreadData?.mangas.nodes ?? [])
+          .filter((node) => bound.has(node.id))
+          .flatMap((node) => node.trackRecords.nodes),
+      ]
+        .map((record) => record.id),
+    )]
+  }
+  const refreshTracking = async (scope: ReadonlySet<number>) => {
     if (syncState) return
-    const recordIds = trackRecordIds
+    const recordIds = scopedTrackRecordIds(scope)
     if (recordIds.length === 0) return
     setSyncError(null)
     setSyncNotice(null)
@@ -1266,21 +1281,26 @@ export default function LibraryPage() {
   // AniList (total − read), not from a source, and refreshing that is the tracker half of the update button.
   // Completed series are skipped for a different reason — see sweepIds — and both are accounted for
   // in the notice, so a smaller total reads as deliberate rather than as titles having gone missing.
-  const checkForNewChapters = async () => {
-    if (updateState || sweepIds.length === 0) return
+  const scopedSweepIds = (scope: ReadonlySet<number>) => {
+    const bound = scopedBoundIds(scope)
+    return sweepIds.filter((id) => bound.has(id))
+  }
+  const checkForNewChapters = async (scope: ReadonlySet<number>) => {
+    const targets = scopedSweepIds(scope)
+    if (updateState || targets.length === 0) return
     setUpdateError(false)
     setUpdateNotice(null)
     // The list is what this sweep finds, not a running history, so the previous answer goes before
     // the new one is looked for rather than being left on screen describing an older pass.
     setFoundChapters([])
-    setUpdateState({ done: 0, total: sweepIds.length })
+    setUpdateState({ done: 0, total: targets.length })
     // Which chapters each source already had, by id — a set difference, not a subtraction of two
     // counts. Counting answers *how many* and can never answer *which*, and it answers the first one
     // wrongly the moment a source drops one chapter and publishes two. Ids, not distinct chapter
     // numbers: a new scanlation of a chapter we already have is still something the source published.
-    const before = new Map(sweepIds.map((id) =>
+    const before = new Map(targets.map((id) =>
       [id, new Set((unreadByBound.get(id)?.chapters ?? []).map((chapter) => chapter.id))] as const))
-    const entries = deduplicateLibrary(data?.mangas.nodes ?? [])
+    const entries = deduplicateLibrary(data?.mangas.nodes ?? []).filter((item) => scope.has(item.id))
     // The whole entry rather than its title alone: the found list needs its cover, and its id for
     // the way back out of the reader.
     const entryByBound = new Map(entries.flatMap((item) => {
@@ -1291,7 +1311,7 @@ export default function LibraryPage() {
     let grownTitles = 0
     const found: FoundChapter[] = []
     const unchecked: string[] = []
-    for (const [index, mangaId] of sweepIds.entries()) {
+    for (const [index, mangaId] of targets.entries()) {
       // One source at a time. A sweep is never urgent, and firing a dozen chapter-list requests at
       // once is how a source starts rate-limiting or blocking us.
       const result = await fetchChapters({ mangaId })
@@ -1322,7 +1342,7 @@ export default function LibraryPage() {
           }
         }
       }
-      setUpdateState({ done: index + 1, total: sweepIds.length })
+      setUpdateState({ done: index + 1, total: targets.length })
     }
     // Only the bound sources are refetched: the sweep writes chapters, and nothing about the library
     // entries themselves changed.
@@ -1339,7 +1359,7 @@ export default function LibraryPage() {
     const unbound = entries.filter((item) => boundSourceId(item) === null).length
     // Counted off the two lists rather than off the entries, so the number always explains exactly
     // how the sweep's total came to be smaller than the set of sources the library reads from.
-    const skipped = boundIds.length - sweepIds.length
+    const skipped = scopedBoundIds(scope).size - targets.length
     const notes = [
       added > 0
         ? t(added === 1 ? '{count} new chapter across {titles}' : '{count} new chapters across {titles}', {
@@ -1388,13 +1408,7 @@ export default function LibraryPage() {
   // that came back rather than on the one the button was pressed in.
   const sweepRef = useRef(checkForNewChapters)
   useEffect(() => { sweepRef.current = checkForNewChapters })
-  const canSweep = sweepIds.length > 0 && Boolean(unreadData)
   const libraryBusy = syncState !== null || updateState !== null
-  const updateLibrary = async () => {
-    if (libraryBusy) return
-    await refreshTracking()
-    await sweepRef.current()
-  }
 
   const removeSelected = async () => {
     const ids = [...selected]
@@ -1769,6 +1783,21 @@ export default function LibraryPage() {
     .filter((shelf) => shelf.items.length > 0)
   const visibleCount = visibleShelves.reduce((count, shelf) => count + shelf.items.length, 0)
 
+  // What the update button works on: the titles on screen, after the shelf tabs, the source and
+  // genre filters and the search have all had their say. With every shelf showing and nothing
+  // filtered that is the whole library, so the unfiltered case is not a special one. Taken when the
+  // button is pressed, so a title that changes shelf during the refresh still gets its sweep.
+  const visibleEntryIds: ReadonlySet<number> = new Set(visibleShelves.flatMap((shelf) => shelf.items.map((item) => item.id)))
+  const updatingEverything = visibleCount === manga.length
+  const canRefreshShown = scopedTrackRecordIds(visibleEntryIds).length > 0
+  const canSweepShown = scopedSweepIds(visibleEntryIds).length > 0 && Boolean(unreadData)
+  const updateLibrary = async () => {
+    if (libraryBusy) return
+    const scope = visibleEntryIds
+    await refreshTracking(scope)
+    await sweepRef.current(scope)
+  }
+
   const clearFilter = () => {
     setSearch('')
     setGenreFilters([])
@@ -2086,17 +2115,21 @@ export default function LibraryPage() {
               type="button"
               className={`library-sync-button${libraryBusy ? ' loading' : ''}`}
               onClick={updateLibrary}
-              disabled={libraryBusy || (trackRecordIds.length === 0 && !canSweep)}
+              disabled={libraryBusy || (!canRefreshShown && !canSweepShown)}
               aria-label={syncState
                 ? t('Syncing {done} of {total} from AniList', { done: syncState.done, total: syncState.total })
                 : updateState
                   ? t('Checking source {done} of {total} for new chapters', { done: updateState.done, total: updateState.total })
-                  : t('Refresh progress and check sources for new chapters')}
+                  : updatingEverything
+                    ? t('Refresh progress and check sources for new chapters')
+                    : t(visibleCount === 1 ? 'Refresh progress and check sources for new chapters, for the title shown' : 'Refresh progress and check sources for new chapters, for the {count} titles shown', { count: visibleCount })}
               title={syncState
                 ? t('Syncing {done}/{total}', { done: syncState.done, total: syncState.total })
                 : updateState
                   ? t('Checking {done}/{total}', { done: updateState.done, total: updateState.total })
-                  : t('Update library')}
+                  : updatingEverything
+                    ? t('Update library')
+                    : t(visibleCount === 1 ? 'Update the title shown' : 'Update the {count} titles shown', { count: visibleCount })}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
