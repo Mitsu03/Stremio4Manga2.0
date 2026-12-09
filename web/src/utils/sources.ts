@@ -42,7 +42,7 @@ export const RECOMMENDED_SOURCES = [
   'MangaDex',
   'ComicK',
   'Weeb Central',
-  'Asura Scans',
+  'ValirScans',
   'Flame Comics',
   'Reaper Scans',
   'MangaFire',

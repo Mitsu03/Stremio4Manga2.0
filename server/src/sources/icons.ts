@@ -37,7 +37,7 @@ const SITES: Record<string, string> = {
   comick: 'https://comick.io',
   weebcentral: 'https://weebcentral.com',
   mangadistrict: 'https://mangadistrict.com',
-  asurascans: 'https://asuracomic.net',
+  valirscans: 'https://valirscans.org',
   rizzfables: 'https://rizzfables.com',
   ...Object.fromEntries(
     (themed.extensions as { pkgName: string; baseUrl: string }[]).map((entry) => [
@@ -50,20 +50,14 @@ const SITES: Record<string, string> = {
 /**
  * Icons that are not on the site the source reads from.
  *
- * Only for the cases nothing automatic can reach. Asura serves its app shell
- * with a 200 for every path on `asuracomic.net` — including the two below and
- * the `href` of its own `<link rel="icon">` — so there is no request against
- * that host that finds an image. The file is on the domain it moved from, and
- * that is not something the site says anywhere a machine can read it.
+ * Only for the cases nothing automatic can reach: a site that answers every
+ * path with its app shell, including the `href` of its own `<link rel="icon">`,
+ * leaves no request against that host that finds an image.
  *
  * Keep this short. An entry here is a fact checked by hand on a date, so it
  * rots; prefer fixing the general path whenever the general path can work.
  */
-const ICON_URLS: Record<string, string> = {
-  // Checked 2026-08-28: 66 KB image/webp, where every asuracomic.net path
-  // answers with 668 KB of text/html.
-  asurascans: 'https://asurascans.com/images/logo.webp',
-};
+const ICON_URLS: Record<string, string> = {};
 
 /**
  * In the order worth trying. `apple-touch-icon.png` first because it is a real
@@ -214,7 +208,7 @@ async function tryImage(url: string): Promise<{ body: Buffer; type: string } | u
  * The two fixed paths above are a guess, and a single-page app defeats it
  * completely: a Next.js site answers `/favicon.ico` with its own HTML shell and
  * a 200, so the guess never lands and the source keeps a monogram forever while
- * plainly having an icon. Asura Scans is exactly this, and it is not unusual —
+ * plainly having an icon. That is not unusual —
  * the content-type guard is doing its job, there is simply nothing behind those
  * two paths to find.
  *

@@ -71,8 +71,8 @@ import { definition as mangadex } from './sites/mangadex.js';
 import { definition as comick } from './sites/comick.js';
 import { definition as weebcentral } from './sites/weebcentral.js';
 import { definition as mangadistrict } from './sites/mangadistrict.js';
-import { definition as asurascans } from './sites/asurascans.js';
 import { definition as rizzfables } from './sites/rizzfables.js';
+import { definition as valirscans } from './sites/valirscans.js';
 
 /**
  * The themed sources, built from data rather than written out.
@@ -167,8 +167,8 @@ const DEFINITIONS: SourceDefinition[] = [
   comick,
   weebcentral,
   mangadistrict,
-  asurascans,
   rizzfables,
+  valirscans,
   ...THEMED,
 ];
 
@@ -183,6 +183,8 @@ const DEFINITIONS: SourceDefinition[] = [
 const INTERVAL_MS: Record<string, number> = {
   mangadistrict: 2_000,
   rizzfables: 2_000,
+  // The catalogue API allows 60 requests a minute; one a second stays under it.
+  valirscans: 1_000,
 };
 
 let client: HttpClient | undefined;
