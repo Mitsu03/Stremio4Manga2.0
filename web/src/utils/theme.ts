@@ -1,6 +1,6 @@
 import { choice } from './settings'
 
-export type ThemePreference = 'system' | 'light' | 'dark' | 'tokyo-night' | 'sepia'
+export type ThemePreference = 'system' | 'black' | 'light' | 'dark' | 'tokyo-night' | 'sepia'
 
 /** A palette is what `index.css` keys off; `system` is not one, it resolves to one. */
 export type ThemePalette = Exclude<ThemePreference, 'system'>
@@ -11,6 +11,7 @@ export type ThemePalette = Exclude<ThemePreference, 'system'>
 // takes the flavour, which is what makes scrollbars, form controls and the browser's own chrome
 // match. A dark palette that forgets its flavour gets white scrollbars.
 export const THEME_FLAVOURS: Record<ThemePalette, 'light' | 'dark'> = {
+  black: 'dark',
   light: 'light',
   dark: 'dark',
   'tokyo-night': 'dark',
@@ -24,7 +25,9 @@ export const THEME_PALETTES = Object.keys(THEME_FLAVOURS) as ThemePalette[]
 // there is for. The options array is also the validator — `choice()` returns the fallback for
 // anything not in it — so a palette added to the type but not to `THEME_FLAVOURS` reads as
 // "system" forever and nothing says so.
-const THEME = choice<ThemePreference>('theme', 'system', ['system', ...THEME_PALETTES])
+// Black is the default: a reader who never opens Settings gets the black desk. Anyone who already
+// chose a theme, "system" included, keeps it, because a stored choice outranks the fallback.
+const THEME = choice<ThemePreference>('theme', 'black', ['system', ...THEME_PALETTES])
 const darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)')
 
 export function getThemePreference(): ThemePreference {

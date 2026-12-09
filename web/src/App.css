@@ -1,43 +1,70 @@
 #root { min-height: 100vh; }
-.app-header { min-height: 108px; padding: 0 4vw 0 3vw; display: flex; align-items: center; justify-content: space-between; gap: 2rem; background: var(--header-bg); backdrop-filter: blur(18px); position: sticky; top: 0; z-index: 20; }
-.brand { display: flex; align-self: stretch; align-items: flex-end; flex: none; text-decoration: none; }
-.brand-mark { display: block; width: 128px; height: 108px; }
-.brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 10px 10px rgba(16, 23, 42, 0.2)); }
-.topnav { position: absolute; left: 50%; display: flex; align-items: center; gap: 0.15rem; padding: 0.32rem; background: color-mix(in srgb, var(--surface) 88%, transparent); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 8px 22px rgba(32, 48, 78, 0.08); transform: translateX(-50%); }
-.topnav a { padding: 0.62rem 0.82rem; border-radius: 11px; color: var(--ink-soft); text-decoration: none; font-size: 0.87rem; font-weight: 700; transition: color 160ms ease, background 160ms ease; }
-.topnav a:hover { color: var(--ink); background: color-mix(in srgb, var(--surface) 65%, transparent); }
-.topnav a.active { color: var(--ink); background: var(--aqua-soft); box-shadow: inset 0 -2px 0 var(--aqua); }
-.content { width: min(1240px, 92vw); margin: 0 auto; padding: clamp(2rem, 6vw, 5rem) 0 6rem; }
+/* The shell: one slim bar, brand then sections, left to right. It used to be a 108px masthead with the
+   menu floating in a pill at its centre; the pages under it are what people came for, so it gives them
+   the room back. Hidden in the reader, which owns the whole screen. */
+.app-header { height: 60px; padding: 0 24px; display: flex; align-items: center; gap: 1.25rem; background: var(--header-bg); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+.brand { display: flex; align-items: center; flex: none; text-decoration: none; border-radius: 8px; }
+.brand-mark { display: block; width: 52px; height: 44px; }
+.brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }
+.topnav { display: flex; align-items: center; gap: 0.2rem; min-width: 0; }
+.topnav a { padding: 0.5rem 0.8rem; border-radius: 8px; color: var(--ink-soft); text-decoration: none; font-size: 0.9rem; font-weight: 600; white-space: nowrap; transition: color 160ms ease, background 160ms ease; }
+.topnav a:hover { color: var(--ink); background: var(--surface); }
+.topnav a.active { color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.content { width: min(1240px, calc(100% - 48px)); margin: 0 auto; padding: clamp(1.5rem, 4vw, 2.75rem) 0 5rem; }
+/* The quieter type scale and the plainer button shape the pages share. Wrapped in :where() so they
+   weigh no more than the bare rules in index.css: a page that sizes its own heading still wins, and
+   the reader (which renders a heading on its loading screen) is left exactly as it was. */
+:where(.app:not(.reader-active)) h1 { font-size: clamp(1.75rem, 3.4vw, 2.4rem); line-height: 1.1; letter-spacing: -0.02em; }
+:where(.app:not(.reader-active)) h2 { font-size: clamp(1.15rem, 2vw, 1.4rem); letter-spacing: -0.015em; }
+:where(.app:not(.reader-active)) .button { border-radius: 10px; }
+:where(.app:not(.reader-active)) .button.primary { box-shadow: none; }
 
-.page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; margin-bottom: clamp(2rem, 5vw, 4rem); }
+/* Downloads' heading: one compact row like the Library's, title on the left and the queue's count and
+   controls on the right. It wraps rather than stacking, so a phone keeps the controls beside the
+   title whenever they fit and drops them underneath only when they do not. */
+.page-heading { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 0.9rem 1.5rem; margin-bottom: 1.75rem; }
 .page-heading h1 { margin-bottom: 0; }
-.page-heading > p { color: var(--ink-soft); font: 700 0.8rem/1 ui-monospace, monospace; }
-.heading-actions { display: flex; align-items: center; gap: 1.2rem; }
-.heading-actions p { color: var(--ink-soft); font: 700 0.8rem/1 ui-monospace, monospace; }
-.library-header { margin-bottom: clamp(2rem, 5vw, 3.5rem); }
-.library-titlebar { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; }
-.library-titlebar h1 { margin-bottom: 0; }
-.library-toolbar { display: flex; align-items: center; gap: 0.7rem; padding-bottom: 0.45rem; }
-.library-count { color: var(--ink-soft); font: 700 0.8rem/1 ui-monospace, monospace; white-space: nowrap; }
+.page-heading > p { color: var(--ink-soft); font-size: 0.85rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.heading-actions { display: flex; align-items: center; gap: 0.4rem; margin-left: auto; }
+.heading-actions p { margin: 0 0.45rem 0 0; color: var(--ink-soft); font-size: 0.85rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Muted like the Library's labels: the accent is kept for what is running. */
+.downloads-page .page-heading .eyebrow { color: var(--ink-soft); }
+.library-header { margin-bottom: 1.75rem; }
+/* One compact row: the heading and its count on the left, the controls on the right. It wraps rather
+   than squeezing, so a narrow window drops the toolbar under the heading instead of crushing either. */
+.library-titlebar { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 0.9rem 1.5rem; }
+.library-heading { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 0.7rem; min-width: 0; }
+.library-heading .eyebrow { flex-basis: 100%; margin-bottom: 0.4rem; }
+.library-heading h1 { margin-bottom: 0; }
+/* Section labels on this page are muted rather than aqua: the accent is kept for what is chosen or
+   in progress, and a label in it competed with the shelves it names. */
+.library-page .eyebrow { color: var(--ink-soft); }
+.library-toolbar { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 0.4rem; margin-left: auto; }
+.library-count { color: var(--ink-soft); font-size: 0.85rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* Quieter than the search pill on Discover: that one is the point of its page, this one sits in a
-   toolbar of glyphs and must not outweigh them. */
+   toolbar of glyphs and must not outweigh them — the same height, fill and hairline as the buttons
+   beside it, so the row reads as one strip of controls. */
 .library-search { position: relative; display: inline-flex; align-items: center; }
-.library-search > svg { position: absolute; left: 0.62rem; width: 15px; height: 15px; color: var(--ink-soft); pointer-events: none; }
-.library-search input { width: clamp(130px, 17vw, 220px); min-width: 0; padding: 0.44rem 1.75rem 0.44rem 2rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; font-weight: 700; font-size: 0.82rem; line-height: 1.2; }
-.library-search input::placeholder { color: var(--ink-soft); font-weight: 600; }
-.library-search input:focus { border-color: var(--aqua); outline-offset: 1px; }
+.library-search > svg { position: absolute; left: 0.7rem; width: 15px; height: 15px; color: var(--ink-soft); pointer-events: none; }
+.library-search input { width: clamp(160px, 20vw, 240px); height: 38px; min-width: 0; padding: 0 2rem 0 2.1rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; font-weight: 500; font-size: 0.86rem; line-height: 1.2; transition: border-color 160ms ease; }
+.library-search input::placeholder { color: var(--ink-soft); font-weight: 500; }
+.library-search input:hover { border-color: var(--ink-soft); }
+.library-search input:focus { border-color: var(--bookmark); outline-offset: 1px; }
 /* The browser's own clear glyph is unlabelled and disappears on some platforms, so the field paints
    its own and hides that one rather than showing two. */
 .library-search input::-webkit-search-cancel-button { display: none; }
-.library-search-clear { position: absolute; right: 0.38rem; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; color: var(--ink-soft); background: none; border: 0; border-radius: 50%; cursor: pointer; transition: color 160ms ease; }
+.library-search-clear { position: absolute; right: 0.45rem; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; color: var(--ink-soft); background: none; border: 0; border-radius: 8px; cursor: pointer; transition: color 160ms ease; }
 .library-search-clear svg { width: 13px; height: 13px; }
 .library-search-clear:hover { color: var(--bookmark); }
-.library-sync-button { display: inline-flex; align-items: center; justify-content: center; padding: 0.3rem; color: var(--ink-soft); background: none; border: 0; cursor: pointer; transition: color 160ms ease; }
-.library-sync-button:hover:not(:disabled) { color: var(--aqua); }
+/* Flat squares rather than bare glyphs: a glyph floating on black has no edge to aim at, and a row of
+   them read as decoration rather than as six things that can be pressed. */
+.library-sync-button { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 38px; height: 38px; padding: 0; color: var(--ink-soft); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; transition: color 160ms ease, border-color 160ms ease; }
+.library-sync-button:hover:not(:disabled) { color: var(--ink); border-color: var(--ink-soft); }
 .library-sync-button svg { flex: none; }
-.library-sync-button.loading { color: var(--aqua); }
+.library-sync-button.loading { color: var(--bookmark); }
 .library-sync-button.loading svg { animation: library-sync-spin 0.9s linear infinite; }
-.library-sync-button:disabled { cursor: default; }
+.library-sync-button:disabled { cursor: default; opacity: 0.55; }
+.library-sync-button.loading:disabled { opacity: 1; }
 @keyframes library-sync-spin { to { transform: rotate(360deg); } }
 .library-sort, .library-source-filter { position: relative; display: inline-flex; }
 /* Right-aligned to the trigger: the toolbar sits at the right edge of the page, so a menu growing
@@ -48,7 +75,7 @@
 /* One panel shape for both toolbar disclosures. The sources came up out of a row under the shelf
    tabs to sit beside the sort order, and giving them a second panel of their own would have made two
    surfaces out of one idea: a list of choices, hanging off the button that opened it. */
-.library-sort-menu, .library-source-menu { position: absolute; top: calc(100% + 0.5rem); right: 0; z-index: 15; display: flex; flex-direction: column; min-width: min(232px, calc(100vw - 2.5rem)); max-width: calc(100vw - 2.5rem); padding: 0.3rem; background: var(--surface); border: 1px solid var(--line); border-radius: 4px 4px 14px 4px; box-shadow: 0 12px 28px rgba(32, 48, 78, 0.14); }
+.library-sort-menu, .library-source-menu { position: absolute; top: calc(100% + 0.5rem); right: 0; z-index: 15; display: flex; flex-direction: column; min-width: min(232px, calc(100vw - 2.5rem)); max-width: calc(100vw - 2.5rem); padding: 0.3rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 .library-sort-option { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.5rem 0.6rem; color: var(--ink-soft); background: none; border: 0; border-radius: 8px; cursor: pointer; text-align: left; white-space: nowrap; font-weight: 700; font-size: 0.85rem; line-height: 1.3; transition: color 160ms ease, background 160ms ease; }
 .library-sort-option small { display: inline-flex; align-items: center; gap: 0.32rem; color: var(--aqua-ink); white-space: nowrap; font: 700 0.68rem/1 ui-monospace, monospace; }
 .library-sort-option small svg { flex: none; transition: transform 160ms ease; }
@@ -70,13 +97,16 @@
 /* The size the same icon is drawn at under a cover, which is where the reader met it first. Just
    under the row's em box, so the mark sits inside the name's line rather than standing up out of it. */
 .library-source-option img { width: 13px; height: 13px; flex: none; object-fit: contain; border-radius: 2px; }
-.library-filterbar { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.5rem 1.6rem; margin-top: 1.2rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
-.library-sync-error { margin-left: auto; align-self: center; }
-.library-filter-tab { padding: 0.25rem 0; color: var(--ink-soft); background: none; border: 0; border-bottom: 3px solid transparent; cursor: pointer; font-weight: 700; font-size: 0.95rem; line-height: 1.5; transition: color 160ms ease, border-color 160ms ease; }
-.library-filter-tab small { margin-left: 0.25rem; color: var(--ink-soft); font: 700 0.68rem/1 ui-monospace, monospace; }
+/* An underline tab row on a hairline baseline. The baseline is an inset shadow rather than a border so
+   it survives the row scrolling sideways on a phone: overflow clips at the padding edge, which would
+   cut a tab's underline off where it overlapped a border, but paints it straight over a shadow. */
+.library-filterbar { display: flex; align-items: flex-end; flex-wrap: wrap; column-gap: 1.4rem; margin-top: 1.25rem; box-shadow: inset 0 -1px 0 var(--line); }
+.library-sync-error { margin-left: auto; align-self: center; padding: 0.4rem 0; font-size: 0.85rem; }
+.library-filter-tab { flex: none; padding: 0.6rem 0 0.55rem; color: var(--ink-soft); background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; font-weight: 600; font-size: 0.9rem; line-height: 1.4; transition: color 160ms ease, border-color 160ms ease; }
+.library-filter-tab small { margin-left: 0.3rem; color: var(--ink-soft); font-size: 0.75rem; font-weight: 500; font-variant-numeric: tabular-nums; }
 .library-filter-tab:hover { color: var(--ink); }
-.library-filter-tab.active { color: var(--ink); border-bottom-color: var(--aqua); }
-.library-filter-tab.active small { color: var(--aqua); }
+.library-filter-tab.active { color: var(--ink); border-bottom-color: var(--bookmark); }
+.library-filter-tab.active small { color: var(--ink); }
 /* Pills rather than the shelf tabs' underlines: these narrow what a shelf shows instead of choosing
    which shelves there are, and a second row of the same control would say they do the same thing.
    The one row left under the tabs is the genres, which earn a row because there are as many of them
@@ -87,17 +117,19 @@
    padding because the row scrolls: overflow-x clips vertically too, and a chip at rest no longer has
    a border of its own, so the focus ring is the only edge a keyboard reaches it by and the row has to
    leave it somewhere to be drawn. */
-.library-genres { display: flex; gap: 0.42rem; margin-top: 0.35rem; padding-top: 0.3rem; padding-bottom: 0.35rem; overflow-x: auto; scrollbar-width: thin; }
+.library-genres { display: flex; gap: 0.4rem; margin-top: 0.55rem; padding-top: 0.3rem; padding-bottom: 0.35rem; overflow-x: auto; scrollbar-width: thin; }
 /* A chip at rest is a plate, not a ring. --paper is the page's own background, so the fill was never
    doing anything and the border was drawing the entire pill by itself; a closed contour is what makes
    a shape read as an object, and a row of them under the shelf tabs gave the filters more presence
    than the shelves they filter. The border stays in the box at transparent so nothing shifts when
    hover and the chosen state take it back, which leaves the ring saying only what it should: this is
-   the chip under the cursor, or the one you picked. The label drops to 600 for the same reason —
-   700 is the tabs' weight, and only one of the two rows can be the loud one. */
-.library-genre-chip { flex: none; padding: 0.28rem 0.72rem; color: var(--ink-soft); background: var(--surface); border: 1px solid transparent; border-radius: 999px; cursor: pointer; white-space: nowrap; font-weight: 600; font-size: 0.74rem; line-height: 1.35; transition: color 160ms ease, background 160ms ease, border-color 160ms ease; }
-.library-genre-chip:hover { color: var(--ink); border-color: var(--aqua); }
-.library-genre-chip.active { color: var(--aqua-ink); background: var(--aqua-soft); border-color: var(--aqua); }
+   the chip under the cursor, or the one you picked. The label is 500 for the same reason — 600 is
+   the tabs' weight, and only one of the two rows can be the loud one. The chosen chip takes the
+   bookmark colour the active tab is underlined in, so "this is in force" looks the same on both rows;
+   its text uses --bookmark-dark, the shade every palette keeps readable as small type. */
+.library-genre-chip { flex: none; min-height: 30px; padding: 0.25rem 0.7rem; color: var(--ink-soft); background: var(--surface); border: 1px solid transparent; border-radius: 8px; cursor: pointer; white-space: nowrap; font-weight: 500; font-size: 0.78rem; line-height: 1.3; transition: color 160ms ease, background 160ms ease, border-color 160ms ease; }
+.library-genre-chip:hover { color: var(--ink); border-color: var(--line); }
+.library-genre-chip.active { color: var(--bookmark-dark); background: var(--surface); border-color: var(--bookmark); }
 .state-panel { min-height: 52vh; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; max-width: 700px; }
 .state-panel p { color: var(--ink-soft); font-size: 1.05rem; line-height: 1.65; }
 .state-panel .button { margin-top: 1.4rem; }
@@ -110,277 +142,349 @@
 .carry-notice svg, .recent-undo svg { width: 17px; height: 17px; }
 .notice.error { border-left-color: var(--bookmark); }
 
-.shelf { margin-bottom: 4rem; }
-.shelf-heading { display: flex; align-items: baseline; gap: 0.65rem; padding-bottom: 0.85rem; border-bottom: 1px solid var(--line); margin-bottom: 1.2rem; }
-.shelf-heading h2 { margin: 0; }
-.shelf-heading span { color: var(--ink-soft); font: 700 0.75rem/1 ui-monospace, monospace; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: clamp(1rem, 2.2vw, 1.7rem); }
-.card { min-width: 0; text-decoration: none; }
-.cover-wrap { position: relative; aspect-ratio: 2 / 3; border-radius: 5px 5px 18px 5px; overflow: hidden; background: var(--cover-bg); box-shadow: 0 14px 30px rgba(34, 49, 77, 0.11); transition: transform 180ms ease, box-shadow 180ms ease; }
-.card:hover .cover-wrap { transform: translateY(-5px) rotate(-0.5deg); box-shadow: var(--shadow); }
+/* A section heading is a small name and a muted count over a hairline: the rule says where one
+   section ends and the next begins, and the type stays quiet so the covers under it lead. */
+.shelf { margin-bottom: 3rem; }
+.shelf-heading { display: flex; align-items: baseline; gap: 0.6rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--line); margin-bottom: 1rem; }
+.shelf-heading h2 { margin: 0; font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
+.shelf-heading span { color: var(--ink-soft); font-size: 0.8rem; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+/* The library's shelves are labelled, not ruled off: the cover grid already draws a clear edge, and a
+   line over every shelf turned a long library into a stack of boxes. Scoped to the page because the
+   same heading carries a rule on Discover and Downloads, where it is doing work. */
+.library-page .shelf { margin-bottom: 2.75rem; }
+.library-page .shelf-heading { align-items: baseline; padding-bottom: 0; border-bottom: 0; margin-bottom: 0.9rem; }
+.library-page .shelf-heading h2 { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
+.library-page .shelf-heading span { font-family: inherit; font-size: 0.8rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+/* Shared with Discover's grids, so everything here is about the cover itself rather than the page
+   around it: a plain 8px tile on a hairline, with the title and its source as captions underneath. */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 1.4rem clamp(0.85rem, 1.6vw, 1.15rem); }
+.card { min-width: 0; color: inherit; text-decoration: none; }
+.cover-wrap { position: relative; aspect-ratio: 2 / 3; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--cover-bg); transition: border-color 160ms ease, transform 160ms ease; }
+/* A small lift and a brighter edge rather than the old tilt and shadow: on black there is nothing for
+   a shadow to fall on, so the edge is the only thing that can say "this one". */
+.card:hover .cover-wrap { border-color: var(--ink-soft); transform: translateY(-2px); }
 .cover-wrap img, .cover-placeholder { width: 100%; height: 100%; object-fit: cover; background: linear-gradient(135deg, var(--cover-start), var(--cover-end)); }
-.progress-chip { position: absolute; left: 0.6rem; bottom: 0.6rem; padding: 0.28rem 0.48rem; color: white; background: var(--chip-bg); border-radius: 4px; backdrop-filter: blur(8px); font: 700 0.68rem/1 ui-monospace, monospace; }
+.progress-chip { position: absolute; left: 0.45rem; bottom: 0.45rem; padding: 0.26rem 0.45rem; color: white; background: var(--chip-bg); border-radius: 8px; backdrop-filter: blur(8px); font-size: 0.7rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 /* The catalogue the chapters come from, reading as a caption to the title above it. */
-.card-source { display: flex; align-items: center; gap: 0.32rem; padding: 0.2rem 0.1rem 0; color: var(--ink-soft); font-size: 0.74rem; }
+.card-source { display: flex; align-items: center; gap: 0.32rem; padding: 0.18rem 0.05rem 0; color: var(--ink-soft); font-size: 0.74rem; }
 .card-source img { width: 13px; height: 13px; flex: none; object-fit: contain; border-radius: 2px; }
 .card-source span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.unread-chip { position: absolute; right: 0.6rem; top: 0.6rem; min-width: 1.35rem; padding: 0.24rem 0.4rem; text-align: center; color: white; background: var(--bookmark-dark); border-radius: 999px; box-shadow: 0 3px 8px rgba(34, 49, 77, 0.28); font: 800 0.7rem/1 ui-monospace, monospace; }
-.card .title { padding: 0.75rem 0.1rem 0; font-weight: 700; font-size: 0.9rem; line-height: 1.35; }
+.unread-chip { position: absolute; right: 0.45rem; top: 0.45rem; min-width: 1.4rem; padding: 0.26rem 0.4rem; text-align: center; color: white; background: var(--bookmark); border-radius: 8px; font-size: 0.72rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.card .title { padding: 0.55rem 0.05rem 0; font-weight: 600; font-size: 0.88rem; line-height: 1.3; }
 
-.library-select-button.active { color: var(--aqua); }
-.library-batch-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 2rem; padding: 0.7rem 0.9rem; background: var(--surface); border: 1px solid var(--line); border-radius: 4px 4px 18px 4px; box-shadow: 0 8px 22px rgba(32, 48, 78, 0.06); }
-.library-batch-count { color: var(--aqua-ink); font: 700 0.75rem/1 ui-monospace, monospace; }
-.library-batch-question { flex: 1; min-width: 0; font-size: 0.9rem; font-weight: 700; }
+/* Listed with hover so a lit toggle stays lit under the cursor; the plain hover rule outweighs it. */
+.library-select-button.active, .library-select-button.active:hover:not(:disabled) { color: var(--bookmark); border-color: var(--bookmark); }
+/* A flat panel on a hairline, like every other surface on the page; it is in the flow under the
+   toolbar, so it needs no shadow to say it is above anything. */
+.library-batch-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.75rem; padding: 0.6rem 0.7rem 0.6rem 0.9rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.library-batch-count { color: var(--ink); font-size: 0.82rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.library-batch-question { flex: 1; min-width: 0; font-size: 0.9rem; font-weight: 600; }
 .library-batch-bar .button { min-height: 36px; padding: 0.45rem 0.9rem; font-size: 0.85rem; }
 .library-batch-bar .button.quiet:first-of-type { margin-left: auto; }
 .library-batch-close { width: 36px; min-width: 36px; padding: 0; }
 .library-batch-close svg { flex: none; width: 16px; height: 16px; }
-.library-batch-select { min-height: 36px; max-width: 220px; padding: 0 0.7rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 4px 4px 12px 4px; font-weight: 700; font-size: 0.85rem; line-height: 1; }
-.library-batch-notice { margin-bottom: 2rem; }
-.library-migrate-panel { margin: -1.4rem 0 2rem; padding: 0.9rem 1rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 4px 4px 18px 4px; }
+.library-batch-select { min-height: 36px; max-width: 220px; padding: 0 0.7rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; font-weight: 600; font-size: 0.85rem; line-height: 1; }
+.library-batch-notice { margin-bottom: 1.75rem; }
+.library-migrate-panel { margin: -1.1rem 0 1.75rem; padding: 0.9rem 1rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 .library-migrate-panel > p { max-width: 68ch; margin: 0 0 0.9rem; color: var(--ink-soft); font-size: 0.85rem; line-height: 1.55; }
 .library-migrate-panel ul { display: flex; flex-direction: column; gap: 0.15rem; margin: 0; padding: 0; list-style: none; }
 .library-migrate-panel li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.42rem 0.5rem; border-radius: 8px; }
 .library-migrate-panel li:nth-child(odd) { background: var(--paper); }
 .library-migrate-panel label { display: flex; align-items: center; gap: 0.6rem; min-width: 0; cursor: pointer; }
-.library-migrate-panel input { flex: none; width: 17px; height: 17px; accent-color: var(--aqua); cursor: pointer; }
-.library-migrate-title { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; font-size: 0.88rem; font-weight: 700; }
-.library-migrate-title small { color: var(--ink-soft); font: 700 0.66rem/1 ui-monospace, monospace; }
+.library-migrate-panel input { flex: none; width: 17px; height: 17px; accent-color: var(--bookmark); cursor: pointer; }
+.library-migrate-title { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; font-size: 0.88rem; font-weight: 600; }
+.library-migrate-title small { color: var(--ink-soft); font-size: 0.72rem; font-weight: 500; }
 .library-migrate-match { display: flex; align-items: center; gap: 0.5rem; min-width: 0; text-align: right; font-size: 0.85rem; }
-.library-migrate-match strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.library-migrate-match strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .library-migrate-match em { color: var(--ink-soft); font-style: normal; }
 /* Named rather than merely unticked: an unticked row with no reason on it reads as an oversight. */
-.library-migrate-loose { flex: none; padding: 0.16rem 0.4rem; color: var(--bookmark-dark); background: var(--aqua-soft); border-radius: 999px; font: 800 0.62rem/1 ui-monospace, monospace; }
+.library-migrate-loose { flex: none; padding: 0.18rem 0.42rem; color: var(--bookmark-dark); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; font-size: 0.68rem; font-weight: 700; line-height: 1; }
 .library-migrate-empty .library-migrate-title { color: var(--ink-soft); }
 .library-migrate-actions { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.9rem; }
 .library-migrate-actions .button { min-height: 36px; padding: 0.45rem 0.9rem; font-size: 0.85rem; }
 .card-selectable { display: block; width: 100%; padding: 0; text-align: left; color: inherit; background: none; border: 0; font: inherit; cursor: pointer; }
-.card-selectable .cover-wrap { outline: 2px solid transparent; outline-offset: 3px; transition: outline-color 160ms ease, transform 180ms ease, box-shadow 180ms ease; }
-.card-selectable.selected .cover-wrap { outline-color: var(--aqua); }
+.card-selectable .cover-wrap { outline: 2px solid transparent; outline-offset: 3px; transition: outline-color 160ms ease, border-color 160ms ease, transform 160ms ease; }
+.card-selectable.selected .cover-wrap { outline-color: var(--bookmark); }
 .card-selectable.selected .cover-wrap img { opacity: 0.72; }
-.select-marker { position: absolute; left: 0.6rem; top: 0.6rem; display: grid; place-items: center; width: 1.55rem; height: 1.55rem; color: #ffffff; background: var(--chip-bg); border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 50%; }
-.card-selectable.selected .select-marker { background: var(--aqua); border-color: var(--aqua); }
+.select-marker { position: absolute; left: 0.45rem; top: 0.45rem; display: grid; place-items: center; width: 1.55rem; height: 1.55rem; color: #ffffff; background: var(--chip-bg); border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 8px; }
+.card-selectable.selected .select-marker { background: var(--bookmark); border-color: var(--bookmark); }
 .select-marker svg { width: 13px; height: 13px; }
 
-/* The continue-reading cards are full 2/3 posters in a wrapping grid rather than a horizontal
-   strip of thumbnails: same covers as the shelves below, so the section reads as the top of the
-   page instead of a toolbar above it. Chapter name and page count live in the link's tooltip. */
-.recent-shelf { margin-bottom: 3.5rem; }
-.recent-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; padding-bottom: 0.85rem; border-bottom: 2px solid var(--bookmark); margin-bottom: 1.4rem; }
-.recent-heading h2 { margin: 0; }
-.recent-heading .eyebrow { margin-bottom: 0.5rem; }
-.recent-heading > span { color: var(--ink-soft); font: 700 0.75rem/1 ui-monospace, Consolas, monospace; }
+/* The continue-reading cards are compact horizontal rows — a small cover, the title, where the
+   reader stands, and a thin bar — rather than full posters. The shelves below already show every
+   cover at size; this section is a list of things to pick up, and it should cost a strip of the
+   page rather than a screenful of it. */
+.recent-shelf { margin-bottom: 2.5rem; }
+.recent-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; margin-bottom: 0.9rem; }
+.recent-heading h2 { margin: 0; font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
+.recent-heading .eyebrow { margin-bottom: 0.35rem; }
+.recent-heading > span { color: var(--ink-soft); font-size: 0.8rem; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.recent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: clamp(1rem, 2.2vw, 1.5rem); }
-.recent-item { position: relative; display: block; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 5px 5px 20px 5px; background: var(--cover-bg); box-shadow: 0 16px 34px rgba(34, 49, 77, 0.16); text-decoration: none; transition: box-shadow 180ms ease; }
-/* The tilt lives on the cell so the hide chip travels with the card; the shadow stays on the link,
-   which is the element carrying the card's rounded silhouette. */
-.recent-cell { position: relative; transition: transform 180ms ease; }
-.recent-cell:hover { transform: translateY(-5px) rotate(-0.5deg); }
-.recent-cell:hover .recent-item { box-shadow: var(--shadow); }
-.recent-item img, .recent-item .cover-placeholder { width: 100%; height: 100%; object-fit: cover; background: linear-gradient(135deg, var(--cover-start), var(--cover-end)); }
+.recent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 0.65rem; }
+/* The edge lives on the link, which is the card; the cell only positions the hide chip beside it so
+   the two stay siblings and neither can swallow the other's click. */
+.recent-cell { position: relative; display: grid; min-width: 0; }
+.recent-item { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 0.85rem; padding: 0.6rem 3.3rem 0.6rem 0.6rem; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; text-decoration: none; transition: border-color 160ms ease; }
+.recent-cell:hover .recent-item { border-color: var(--ink-soft); }
+.recent-item > img, .recent-item > .cover-placeholder { width: 52px; height: auto; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; background: linear-gradient(135deg, var(--cover-start), var(--cover-end)); }
 
-.recent-copy { position: absolute; inset: auto 0 0; padding: 2.75rem 1rem 1rem; background: linear-gradient(to top, rgba(5, 9, 17, 0.94), rgba(5, 9, 17, 0.72) 46%, rgba(5, 9, 17, 0)); }
-.recent-copy strong { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: #ffffff; font-size: 1.02rem; line-height: 1.25; text-wrap: pretty; }
-.recent-progress { height: 6px; margin-top: 0.85rem; overflow: hidden; background: rgba(255, 255, 255, 0.22); border-radius: 999px; }
-.recent-progress i { display: block; height: 100%; background: var(--aqua); transition: width 220ms ease; }
+.recent-copy { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.recent-copy strong { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--ink); font-size: 0.92rem; font-weight: 600; line-height: 1.3; text-wrap: pretty; }
+.recent-copy small { overflow: hidden; color: var(--ink-soft); text-overflow: ellipsis; white-space: nowrap; font-size: 0.78rem; line-height: 1.3; }
+.recent-progress { height: 3px; margin-top: 0.4rem; overflow: hidden; background: var(--line); border-radius: 999px; }
+.recent-progress i { display: block; height: 100%; background: var(--bookmark); border-radius: inherit; transition: width 220ms ease; }
 /* A caught-up title has no bar left to fill, so the colour is what carries the news. */
 .recent-progress.caught-up i { background: var(--caught-up); }
 
-/* The right corner belongs to the hide chip on these cards, so the count takes the left one. */
-.recent-unread { right: auto; left: 0.55rem; top: 0.55rem; }
+/* Pinned to the thumbnail's corner: the right edge of the card belongs to the hide chip. */
+.recent-unread { right: auto; left: 0.3rem; top: 0.3rem; min-width: 1.25rem; padding: 0.2rem 0.32rem; font-size: 0.66rem; }
 
 /* The sweep's answer wears the continue-reading card, with the progress bar's slot given over to
    the chapter and its date: this card is about one chapter, not about how far the series has got. */
-.found-shelf .recent-heading { border-bottom-color: var(--aqua); }
-.found-shelf .recent-copy { padding-top: 3.1rem; }
-.found-shelf .recent-copy small { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: 0.34rem; color: rgba(255, 255, 255, 0.86); font-weight: 700; font-size: 0.8rem; line-height: 1.3; }
-.found-shelf .recent-copy time { display: block; margin-top: 0.34rem; color: rgba(255, 255, 255, 0.66); font: 700 0.66rem/1 ui-monospace, Consolas, monospace; }
+.found-shelf .recent-item { padding-right: 0.85rem; }
+.found-shelf .recent-copy small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+.found-shelf .recent-copy time { display: block; margin-top: 0.1rem; color: var(--ink-soft); font-size: 0.72rem; font-variant-numeric: tabular-nums; }
 
 /* Always visible, never hover-revealed: a chip that materialises under a travelling cursor is the
-   classic moving target, and hover does not exist on touch at all. --chip-bg is the app's token for
-   a chip floating on artwork, so it reads over a white cover and a black one alike. */
+   classic moving target, and hover does not exist on touch at all. It sits on the card's own surface
+   now rather than on artwork, so it takes the page's flat control style instead of a chip on a photo. */
 .recent-dismiss {
-  position: absolute; top: 0.5rem; right: 0.5rem; z-index: 2;
+  position: absolute; top: 50%; right: 0.6rem; z-index: 2;
   display: grid; place-items: center;
   width: 34px; height: 34px; padding: 0;
-  color: #ffffff; background: var(--chip-bg);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: 50% 50% 12px 50%;
-  backdrop-filter: blur(8px);
-  opacity: 0.82; cursor: pointer;
-  transition: opacity 160ms ease, color 160ms ease, transform 120ms ease;
+  color: var(--ink-soft); background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: color 160ms ease, border-color 160ms ease, transform 120ms ease;
 }
 /* 44x44 hit area without a 44px chip. */
 .recent-dismiss::before { content: ""; position: absolute; inset: -5px; border-radius: inherit; }
 .recent-dismiss svg { flex: none; width: 16px; height: 16px; }
-.recent-dismiss:hover, .recent-dismiss:focus-visible { opacity: 1; color: var(--bookmark); }
-/* The global focus ring is too weak over a photograph, so this control paints a solid one. */
+.recent-dismiss:hover, .recent-dismiss:focus-visible { color: var(--bookmark); border-color: var(--bookmark); }
+/* A solid ring of its own: the chip sits inside a card that already has an edge, and the global ring
+   drawn hard against that edge is easy to miss. */
 .recent-dismiss:focus-visible { outline: 3px solid var(--aqua); outline-offset: 2px; }
-.recent-dismiss:active { transform: scale(0.92); }
+.recent-dismiss:active { transform: translateY(-50%) scale(0.92); }
 @media (pointer: coarse) {
-  .recent-dismiss { width: 38px; height: 38px; opacity: 0.9; }
-  .recent-dismiss::before { inset: -3px; }
+  .recent-dismiss { width: 40px; height: 40px; }
+  .recent-dismiss::before { inset: -2px; }
+  .recent-item { padding-right: 3.6rem; }
   .library-sort-option { padding: 0.62rem 0.6rem; }
 }
 /* One removal vocabulary on screen at a time: the batch bar owns removal while it is up. */
 .recent-shelf[data-selecting="true"] .recent-dismiss { display: none; }
-.recent-undo { margin: 0 0 1.4rem; }
+.recent-shelf[data-selecting="true"] .recent-item { padding-right: 0.85rem; }
+.recent-undo { margin: 0 0 0.9rem; }
 
 @media (max-width: 720px) {
-  .recent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .recent-copy { padding: 2rem 0.7rem 0.7rem; }
-  .recent-copy strong { font-size: 0.88rem; }
-  /* Two of these cards to a row leaves the chapter line and its date fighting the title for the
-     gradient, so both give up a little rather than the title losing its second line. */
-  .found-shelf .recent-copy { padding-top: 2.4rem; }
-  .found-shelf .recent-copy small { font-size: 0.72rem; }
-  /* A field plus four glyphs no longer share a line with the heading on a phone, so the toolbar
-     takes a line of its own and the field takes what the glyphs leave of it. */
-  .library-titlebar { align-items: flex-start; flex-direction: column; gap: 1rem; }
-  .library-toolbar { width: 100%; padding-bottom: 0; }
-  .library-search { flex: 1; }
-  .library-search input { width: 100%; }
+  /* One card to a row: a horizontal card halved is a thumbnail with a word beside it. */
+  .recent-grid { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+  /* The heading and the controls no longer share a line, so the toolbar takes a line of its own and
+     wraps: the field first, at full width once there is no room beside it, then the buttons. The
+     controls grow to 40px here because this is where they are pressed with a thumb. */
+  .library-titlebar { align-items: flex-start; flex-direction: column; gap: 0.9rem; }
+  .library-toolbar { position: relative; justify-content: flex-start; width: 100%; gap: 0.45rem; margin-left: 0; }
+  .library-search { flex: 1 1 200px; }
+  .library-search input { width: 100%; height: 40px; }
+  .library-sync-button { width: 40px; height: 40px; }
+  /* Once the toolbar wraps, a trigger can land at the left edge of its line, and a menu hung to the
+     right of it would run off the screen. Here the menus hang from the toolbar's right edge instead,
+     which is always on screen, and drop below the whole toolbar. */
+  .library-sort, .library-source-filter { position: static; }
+  .library-sort-menu, .library-source-menu { top: calc(100% + 0.4rem); right: 0; }
+  /* The tabs scroll sideways rather than wrapping: a second row of tabs has no baseline under its
+     first row, and the active underline would float between them. */
+  .library-filterbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .library-filter-tab { min-height: 40px; }
+  .library-sync-error { flex: none; padding-left: 1rem; white-space: nowrap; }
+  .library-genre-chip { min-height: 40px; }
+  /* The batch bar, the migrate panel and the undo strip are pressed with a thumb here too. The undo
+     rule matches the shared notice rule's weight and comes after it, so only this strip grows. */
+  .library-batch-bar .button, .library-batch-select, .library-migrate-actions .button { min-height: 40px; }
+  .library-batch-close { width: 40px; min-width: 40px; }
+  .recent-undo .button { width: 40px; height: 40px; }
 }
 
-.discover-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; margin-bottom: clamp(1.5rem, 4vw, 2.8rem); }
+@media (max-width: 520px) {
+  .library-search { flex-basis: 100%; }
+}
+
+.discover-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; margin-bottom: 1.25rem; }
 .discover-header h1 { margin-bottom: 0; }
-.discover-icon-button { width: 42px; min-width: 42px; height: 42px; display: inline-grid; place-items: center; padding: 0; color: var(--ink-soft); background: var(--surface); border: 1px solid var(--line); border-radius: 50% 50% 14px 50%; box-shadow: 0 7px 18px rgba(32, 48, 78, 0.08); cursor: pointer; transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease; }
-.discover-icon-button:hover:not(:disabled), .discover-icon-button[aria-expanded="true"] { color: var(--aqua-ink); border-color: var(--aqua); background: var(--aqua-soft); box-shadow: 0 9px 22px rgba(37, 168, 166, 0.14); transform: translateY(-1px); }
+/* Labels here are muted for the reason the library gives: aqua is kept for what is chosen — the mode,
+   the source, a filter in force — and a label in it would compete with those. */
+.discover-page .eyebrow { color: var(--ink-soft); }
+/* Flat squares on a hairline, the same control the library's toolbar is built from. Hover only firms
+   the edge; the tinted fill is reserved for "open" and "on", so a pointer passing over a button never
+   looks like a button that has been pressed. */
+.discover-icon-button { width: 40px; min-width: 40px; height: 40px; display: inline-grid; place-items: center; padding: 0; color: var(--ink-soft); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease; }
+.discover-icon-button:hover:not(:disabled) { color: var(--ink); border-color: var(--ink-soft); }
+.discover-icon-button[aria-expanded="true"], .discover-icon-button[aria-expanded="true"]:hover:not(:disabled) { color: var(--aqua-ink); border-color: var(--aqua); background: var(--aqua-soft); }
 .discover-icon-button:disabled { opacity: 0.52; cursor: wait; }
 .discover-icon-button svg, .discover-modes svg, .discover-search-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .discover-sync-button { color: var(--aqua-ink); background: var(--aqua-soft); border-color: transparent; }
+.discover-sync-button:hover:not(:disabled) { color: var(--aqua-ink); border-color: var(--aqua); }
 .discover-sync-button.loading svg { animation: library-sync-spin 0.9s linear infinite; }
-.discover-console { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.9rem; align-items: center; padding: 0.72rem 0.78rem 0.72rem 0.9rem; margin-bottom: 1rem; background: linear-gradient(110deg, var(--aqua-soft), var(--surface) 45%); border: 1px solid var(--line); border-radius: 8px 8px 24px 8px; box-shadow: 0 10px 28px rgba(32, 48, 78, 0.06); position: relative; }
-.discover-console::before { width: 4px; content: ""; position: absolute; inset: 0 auto 0 0; background: var(--aqua); border-radius: 8px 0 0 8px; }
-.discover-source { min-width: 0; display: grid; grid-template-columns: 44px minmax(0, 1fr) 42px; align-items: center; gap: 0.75rem; }
-.discover-source-mark { width: 44px; height: 44px; display: grid; place-items: center; overflow: hidden; color: var(--aqua-ink); background: var(--surface); border: 1px solid rgba(37, 168, 166, 0.24); border-radius: 6px 6px 14px 6px; font: 900 1rem/1 Bahnschrift, sans-serif; }
+/* One flat panel holding where you browse from and how. It used to be washed in aqua with a bar down
+   its edge; on black that wash read as a highlight on the whole strip, so the colour now lives only
+   in the controls that are switched on inside it. */
+.discover-console { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.9rem; align-items: center; padding: 0.6rem 0.65rem 0.6rem 0.7rem; margin-bottom: 0.75rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.discover-source { min-width: 0; display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 0.7rem; }
+.discover-source-mark { width: 40px; height: 40px; display: grid; place-items: center; overflow: hidden; color: var(--ink-soft); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; font-weight: 700; font-size: 0.95rem; line-height: 1; }
 .discover-source-mark img, .discover-source-picker img { width: 100%; height: 100%; object-fit: contain; }
 .discover-source-copy { min-width: 0; }
-.discover-source-copy .eyebrow { margin-bottom: 0.18rem; font-size: 0.62rem; }
+.discover-source-copy .eyebrow { margin-bottom: 0.2rem; font-size: 0.62rem; }
 .discover-source-copy strong, .discover-source-copy small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.discover-source-copy strong { font: 800 1rem/1.18 Bahnschrift, "Arial Narrow", sans-serif; }
-.discover-source-copy small { margin-top: 0.18rem; color: var(--ink-soft); font: 700 0.68rem/1 ui-monospace, Consolas, monospace; letter-spacing: 0.08em; text-transform: uppercase; }
-.discover-modes { display: flex; align-items: center; gap: 0.38rem; padding: 0.3rem; background: color-mix(in srgb, var(--surface) 78%, transparent); border: 1px solid var(--line); border-radius: 999px; }
-.discover-modes button { position: relative; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; color: var(--ink-soft); background: transparent; border: 0; border-radius: 50%; cursor: pointer; transition: color 160ms ease, background-color 160ms ease, transform 160ms ease; }
-/* The glyphs stay 36px so the group stays a pill rather than a bar; the tap area does not have to.
+.discover-source-copy strong { font-size: 0.95rem; font-weight: 600; line-height: 1.2; }
+.discover-source-copy small { margin-top: 0.15rem; color: var(--ink-soft); font-size: 0.72rem; font-weight: 500; line-height: 1.2; letter-spacing: 0.06em; text-transform: uppercase; }
+/* A segmented control sunk into the panel: the page's own colour as the track, so the group reads as
+   one control of three settings rather than three more buttons. */
+.discover-modes { display: flex; align-items: center; gap: 0.3rem; padding: 0.2rem; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
+.discover-modes button { position: relative; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; color: var(--ink-soft); background: transparent; border: 0; border-radius: 8px; cursor: pointer; transition: color 160ms ease, background-color 160ms ease; }
+/* The glyphs stay 36px so the group stays one compact strip; the tap area does not have to.
    The pad is narrower than the gap between them, so no button steals its neighbour's edge. */
-.discover-modes button::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; }
-.discover-modes button:hover { color: var(--ink); background: var(--paper); }
-.discover-modes button.active { color: var(--aqua-ink); background: var(--aqua-soft); box-shadow: inset 0 -2px 0 var(--aqua); }
+.discover-modes button::after { content: ""; position: absolute; inset: -3px; border-radius: 10px; }
+.discover-modes button:hover { color: var(--ink); background: var(--surface); }
+/* Fill and an aqua edge together: either alone is too faint against black to say "this one". */
+.discover-modes button.active { color: var(--aqua-ink); background: var(--aqua-soft); box-shadow: inset 0 0 0 1px var(--aqua); }
 /* Patience is not a fourth way of browsing — it modifies the globe next to it. The hairline says as
    much, so an on-state that looks exactly like "Latest is selected" is not read as a fourth mode.
    `::before` because the padded tap area lives on `::after`. */
 .discover-modes .discover-patience { margin-left: 0.34rem; }
 .discover-modes .discover-patience::before { content: ""; position: absolute; left: -0.36rem; top: 16%; bottom: 16%; width: 1px; background: var(--line); }
-.discover-source-picker { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; align-items: center; padding: 0.75rem 0.2rem 0.05rem; border-top: 1px solid var(--line); animation: discover-picker-in 160ms ease-out; }
-.discover-source-picker > p { margin: 0; color: var(--ink-soft); font: 700 0.68rem/1 ui-monospace, Consolas, monospace; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
-.discover-source-picker > div { display: flex; min-width: 0; gap: 0.48rem; padding: 0.12rem 0.1rem 0.28rem; overflow-x: auto; }
-.discover-source-picker button { width: 40px; min-width: 40px; height: 40px; display: grid; place-items: center; overflow: hidden; padding: 0; color: var(--ink-soft); background: var(--surface); border: 1px solid var(--line); border-radius: 5px 5px 12px 5px; cursor: pointer; font: 800 0.82rem/1 Bahnschrift, sans-serif; transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease; }
-.discover-source-picker button:hover, .discover-source-picker button.active { border-color: var(--aqua); box-shadow: 0 5px 14px rgba(37, 168, 166, 0.15); transform: translateY(-1px); }
-.discover-source-picker button.active { box-shadow: inset 0 -3px 0 var(--aqua), 0 5px 14px rgba(37, 168, 166, 0.12); }
+.discover-source-picker { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; align-items: center; padding: 0.6rem 0.1rem 0; border-top: 1px solid var(--line); animation: discover-picker-in 160ms ease-out; }
+.discover-source-picker > p { margin: 0; color: var(--ink-soft); font-size: 0.7rem; font-weight: 600; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+/* The strip scrolls sideways, and overflow clips in both directions, so it holds the logos far enough
+   from its own edge for the focus ring to be drawn; the negative margin keeps them where they were. */
+.discover-source-picker > div { display: flex; min-width: 0; gap: 0.45rem; padding: 0.4rem; margin: -0.4rem; overflow-x: auto; scrollbar-width: thin; }
+.discover-source-picker button { width: 40px; min-width: 40px; height: 40px; display: grid; place-items: center; overflow: hidden; padding: 0; color: var(--ink-soft); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 0.82rem; line-height: 1; transition: border-color 160ms ease, box-shadow 160ms ease; }
+.discover-source-picker button:hover { border-color: var(--ink-soft); }
+/* A doubled aqua edge rather than the old lift and glow: the edge is the only thing a logo tile has
+   that can change without touching the logo. */
+.discover-source-picker button.active, .discover-source-picker button.active:hover { border-color: var(--aqua); box-shadow: inset 0 0 0 1px var(--aqua); }
 @keyframes discover-picker-in { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
 .source-select { display: grid; gap: 0.4rem; }
 .source-select .eyebrow { margin: 0; }
-.source-select select { padding: 0.6rem 0.9rem; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); font-weight: 700; min-width: 180px; }
+.source-select select { height: 40px; padding: 0 0.8rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font-weight: 600; min-width: 180px; }
+.source-select select:hover { border-color: var(--ink-soft); }
 .source-select.compact-select select { min-width: 145px; }
-.discover-search { margin-bottom: 2.4rem; }
-.discover-search-button { width: 42px; min-width: 42px; height: 42px; display: grid; place-items: center; padding: 0; color: #fff; background: var(--bookmark); border: 0; border-radius: 50%; box-shadow: 0 7px 16px rgba(239, 91, 91, 0.22); cursor: pointer; transition: background-color 160ms ease, transform 160ms ease; }
-.discover-search-button:hover { background: var(--bookmark-dark); transform: scale(1.04); }
-/* Saving a search sits beside searching it, in the same pill: the same shape as the search button so the
-   pair reads as one control, but quiet until it is on — this one remembers rather than acts. */
-.discover-save-search { color: var(--ink-soft); background: var(--surface); border: 1px solid var(--line); box-shadow: none; }
-.discover-save-search:hover { color: var(--aqua-ink); background: var(--aqua-soft); border-color: var(--aqua); }
-.discover-save-search.active { color: #fff; background: var(--aqua); border-color: var(--aqua); }
+.discover-search { margin-bottom: 1.75rem; }
+.discover-search-button { width: 42px; min-width: 42px; height: 42px; display: grid; place-items: center; padding: 0; color: #fff; background: var(--bookmark); border: 0; border-radius: 10px; cursor: pointer; transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease; }
+.discover-search-button:hover { background: var(--bookmark-dark); }
+/* Saving a search sits beside searching it, in the same row: the same square as the search button so
+   the pair reads as one control, but quiet until it is on — this one remembers rather than acts. */
+.discover-save-search { color: var(--ink-soft); background: var(--surface); border: 1px solid var(--line); }
+.discover-save-search:hover { color: var(--ink); background: var(--surface); border-color: var(--ink-soft); }
+.discover-save-search.active, .discover-save-search.active:hover { color: var(--on-aqua); background: var(--aqua); border-color: var(--aqua); }
 .discover-save-search .solid { fill: currentColor; stroke: currentColor; }
-.discover-icon-button.small { width: 34px; min-width: 34px; height: 34px; box-shadow: none; }
+.discover-icon-button.small { width: 34px; min-width: 34px; height: 34px; border-radius: 8px; }
 .discover-icon-button.small svg { width: 16px; height: 16px; }
 /* The dials the source itself named. The control that opens them is a symbol like the rest of the
-   pill; the rows behind it are words, because "Status" and "Content rating" are not drawable. */
-.discover-filter-button { position: relative; box-shadow: none; }
-.discover-filter-button.active { color: var(--aqua-ink); background: var(--aqua-soft); border-color: var(--aqua); }
-.source-filter-count { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; display: grid; place-items: center; padding: 0 4px; color: #fff; background: var(--bookmark); border-radius: 999px; font: 800 0.66rem/1 Bahnschrift, sans-serif; }
-.source-filter-panel { padding: 1.1rem 1.2rem; margin: -1.4rem 0 2.4rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px 8px 24px 8px; box-shadow: var(--shadow); }
-.source-filter-rows { display: grid; gap: 0.55rem; max-height: 22rem; overflow-y: auto; padding-right: 0.3rem; }
-.source-filter-header { margin: 0.6rem 0 0; color: var(--ink-soft); font: 700 0.68rem/1 ui-monospace, Consolas, monospace; letter-spacing: 0.08em; text-transform: uppercase; }
+   row; the rows behind it are words, because "Status" and "Content rating" are not drawable. Sized to
+   the field it sits beside rather than to the console's buttons, so the row has one height. */
+.discover-search .discover-icon-button { width: 42px; min-width: 42px; height: 42px; }
+.discover-filter-button { position: relative; }
+.discover-filter-button.active, .discover-filter-button.active:hover:not(:disabled) { color: var(--aqua-ink); background: var(--aqua-soft); border-color: var(--aqua); }
+.source-filter-count { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; display: grid; place-items: center; padding: 0 4px; color: #fff; background: var(--bookmark); border-radius: 999px; font-size: 0.66rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+/* Pulled up under the search row it belongs to: the negative top margin is the search row's own
+   bottom margin, less the gap that keeps the two from touching. */
+.source-filter-panel { padding: 1rem; margin: -1.25rem 0 1.75rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.source-filter-rows { display: grid; gap: 0.5rem; max-height: 22rem; overflow-y: auto; padding-right: 0.3rem; scrollbar-width: thin; }
+.source-filter-header { margin: 0.6rem 0 0; color: var(--ink-soft); font-size: 0.7rem; font-weight: 600; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; }
 .source-filter-separator { width: 100%; height: 1px; margin: 0.4rem 0; border: 0; background: var(--line); }
-.source-filter-group { display: grid; gap: 0.45rem; padding: 0.7rem 0.85rem; margin: 0; border: 1px solid var(--line); border-radius: 7px; }
-.source-filter-group legend { padding: 0 0.4rem; color: var(--ink-soft); font-weight: 800; font-size: 0.78rem; }
+.source-filter-group { display: grid; gap: 0.45rem; padding: 0.7rem 0.85rem; margin: 0; border: 1px solid var(--line); border-radius: 10px; }
+.source-filter-group legend { padding: 0 0.4rem; color: var(--ink-soft); font-weight: 600; font-size: 0.78rem; }
 .source-filter-row { min-height: 34px; color: var(--ink); font-size: 0.9rem; }
 .source-filter-row.check { display: flex; align-items: center; gap: 0.6rem; cursor: pointer; }
 .source-filter-row.field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.6rem; align-items: center; }
-.source-filter-row.field select, .source-filter-row.field input { min-width: 0; padding: 0.4rem 0.7rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 7px; }
+.source-filter-row.field select, .source-filter-row.field input { min-width: 0; min-height: 36px; padding: 0.4rem 0.7rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
 .source-filter-row.field.sort { grid-template-columns: minmax(0, 1fr) auto; }
 .source-filter-row.field.sort > label { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.6rem; align-items: center; }
-.source-filter-row.tri { display: flex; align-items: center; gap: 0.6rem; width: 100%; padding: 0.3rem 0.5rem; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 7px; cursor: pointer; }
+.source-filter-row.tri { display: flex; align-items: center; gap: 0.6rem; width: 100%; padding: 0.3rem 0.5rem; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 8px; cursor: pointer; }
 .source-filter-row.tri:hover { border-color: var(--line); background: var(--paper); }
 .source-filter-mark { width: 22px; min-width: 22px; height: 22px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 6px; color: var(--ink-soft); font-size: 0.78rem; }
-.source-filter-row.tri.include .source-filter-mark { color: #fff; background: var(--aqua); border-color: var(--aqua); }
+.source-filter-row.tri.include .source-filter-mark { color: var(--on-aqua); background: var(--aqua); border-color: var(--aqua); }
 .source-filter-row.tri.exclude .source-filter-mark { color: #fff; background: var(--bookmark); border-color: var(--bookmark); }
 .source-filter-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1rem; }
 .source-filter-actions .button { min-height: 36px; padding: 0.45rem 0.95rem; font-size: 0.85rem; }
 /* The sources that had nothing, and the ones that fell over. A line each rather than an empty shelf:
    a dozen headings with nothing under them is noise, and the answer "not here" is worth one line. */
-.all-sources > .shelf-heading { margin-bottom: 1.6rem; }
+.all-sources > .shelf-heading { margin-bottom: 1.4rem; }
 .all-sources-line { margin: 0 0 0.6rem; color: var(--ink-soft); font-size: 0.85rem; }
 .all-sources-line.failed { color: var(--bookmark-dark); }
 /* The feed. Its own heading row, so collapsing it leaves one line rather than a gap where shelves were. */
-.feed { margin-bottom: 3rem; }
-.feed-heading { margin-bottom: 1.6rem; }
-.feed-shelf { margin-bottom: 2.4rem; }
-.feed-shelf .shelf-heading h2 { font-size: 1.15rem; }
+.feed { margin-bottom: 2.5rem; }
+.feed-heading { margin-bottom: 1.4rem; }
+/* The shelves inside the feed (and inside a search of every source) are one step down from the
+   heading over them: smaller names, and labelled rather than ruled, so a dozen of them do not stack
+   up into a ladder of lines under the one rule that opens the section. */
+.feed-shelf { margin-bottom: 2rem; }
+.feed-shelf .shelf-heading { padding-bottom: 0; border-bottom: 0; margin-bottom: 0.75rem; }
+.feed-shelf .shelf-heading h2 { font-size: 0.95rem; }
 .feed-shelf .state-panel.compact { min-height: 90px; }
 /* One row per saved search, scrolled sideways rather than wrapped: several shelves of eight would
    otherwise each spill an orphan onto a second row and push the next shelf off the screen. */
 .feed-shelf .grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(140px, 1fr); overflow-x: auto; padding-bottom: 0.4rem; scrollbar-width: thin; }
 .feed-shelf .card .title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.load-more-button { border-radius: 50% 50% 50% 14px; }
-.load-more { display: flex; justify-content: center; margin-top: 2rem; }
-.reading-source-card { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: 1rem 1.1rem 1rem 1.25rem; margin-bottom: 1.5rem; background: linear-gradient(110deg, var(--aqua-soft), var(--surface) 34%); border: 1px solid var(--line); border-radius: 7px 7px 22px 7px; box-shadow: 0 10px 28px rgba(32, 48, 78, 0.07); position: relative; overflow: hidden; }
-.reading-source-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--aqua); }
-.reading-source-icon { width: 54px; height: 54px; display: grid; place-items: center; overflow: hidden; color: var(--aqua-ink); background: var(--surface); border: 1px solid rgba(37, 168, 166, 0.24); border-radius: 6px 6px 16px 6px; box-shadow: 0 6px 16px rgba(32, 48, 78, 0.09); }
+.load-more { display: flex; justify-content: center; margin-top: 1.75rem; }
+/* Where the chapters come from: one flat row on a hairline, the source's mark, its name and the button
+   that changes it. It used to carry an aqua wash and a stripe down its edge; it is a setting the
+   reader rarely touches, so it no longer competes with the chapter list under it. */
+.reading-source-card { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 0.9rem; padding: 0.85rem 0.9rem 0.85rem 1rem; margin-bottom: 1.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.reading-source-icon { width: 44px; height: 44px; display: grid; place-items: center; overflow: hidden; color: var(--ink-soft); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
 .reading-source-icon img { width: 100%; height: 100%; object-fit: contain; }
-.reading-source-icon svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.reading-source-icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .reading-source-copy { min-width: 0; }
-.reading-source-copy .eyebrow { margin-bottom: 0.28rem; }
+.reading-source-copy .eyebrow { margin-bottom: 0.25rem; color: var(--ink-soft); }
 .reading-source-copy strong, .reading-source-copy small { display: block; }
-.reading-source-copy strong { overflow: hidden; font: 800 1.05rem/1.25 Bahnschrift, "Arial Narrow", sans-serif; text-overflow: ellipsis; white-space: nowrap; }
-.reading-source-copy small { margin-top: 0.28rem; color: var(--ink-soft); line-height: 1.35; }
+.reading-source-copy strong { overflow: hidden; font-size: 0.98rem; font-weight: 600; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.reading-source-copy small { margin-top: 0.25rem; color: var(--ink-soft); font-size: 0.82rem; line-height: 1.35; }
+.button.source-change-button { min-height: 40px; padding: 0 0.9rem; background: var(--surface); }
+.source-change-button:hover:not(:disabled) { border-color: var(--ink-soft); transform: none; }
 .source-change-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+/* The tracker's own blue and navy are kept as the one brand colouring on the page: they are how the
+   reader tells at a glance that the title is being tracked, and the navy plate is what the backend's
+   tracker logos are drawn to sit on — some are light glyphs that vanish on a pale surface. */
 .anilist-tracking-control { --anilist-blue: #02a9ff; display: inline-flex; align-items: center; position: relative; }
-.anilist-tracking-button { width: 48px; min-width: 48px; height: 48px; padding: 0; color: var(--ink-soft); background: var(--surface); border-color: var(--line); border-radius: 50% 50% 50% 16px; box-shadow: 0 8px 22px rgba(32, 48, 78, 0.09); position: relative; }
-.anilist-tracking-button:hover:not(:disabled) { border-color: var(--anilist-blue); background: var(--surface); box-shadow: 0 10px 26px rgba(2, 169, 255, 0.16); }
-.anilist-tracking-button img { width: 27px; height: 27px; object-fit: contain; filter: grayscale(1); opacity: 0.58; transition: filter 160ms ease, opacity 160ms ease, transform 160ms ease; }
-.anilist-tracking-button > span { font: 900 0.72rem/1 Bahnschrift, sans-serif; }
-.anilist-tracking-button.active { color: #ffffff; background: #162b4d; border-color: var(--anilist-blue); box-shadow: 0 9px 24px rgba(2, 169, 255, 0.2); }
+.anilist-tracking-button { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; color: var(--ink-soft); background: var(--surface); border-color: var(--line); border-radius: 10px; position: relative; }
+.anilist-tracking-button:hover:not(:disabled) { border-color: var(--anilist-blue); background: var(--surface); transform: none; }
+.anilist-tracking-button img { width: 24px; height: 24px; object-fit: contain; filter: grayscale(1); opacity: 0.58; transition: filter 160ms ease, opacity 160ms ease, transform 160ms ease; }
+.anilist-tracking-button > span { font: 800 0.72rem/1 Bahnschrift, sans-serif; }
+.anilist-tracking-button.active, .anilist-tracking-button.active:hover:not(:disabled) { color: #ffffff; background: #162b4d; border-color: var(--anilist-blue); }
 .anilist-tracking-button.active img { filter: none; opacity: 1; }
 .anilist-tracking-button.loading img { animation: page-count-pulse 900ms ease-in-out infinite alternate; }
-.tracking-status-dot { width: 9px; height: 9px; position: absolute; right: 1px; bottom: 2px; background: #9ca8bb; border: 2px solid var(--surface); border-radius: 50%; }
-.anilist-tracking-button.active .tracking-status-dot { background: var(--anilist-blue); border-color: #162b4d; box-shadow: 0 0 0 2px rgba(2, 169, 255, 0.22); }
+/* The dot's ring is drawn in the button's own fill, so it reads as a hole punched in the corner in
+   both states rather than a second outline. */
+.tracking-status-dot { width: 9px; height: 9px; position: absolute; right: 3px; bottom: 3px; background: var(--ink-soft); border: 2px solid var(--surface); border-radius: 50%; }
+.anilist-tracking-button.active .tracking-status-dot { background: var(--anilist-blue); border-color: #162b4d; }
 .tracking-control-error { max-width: 240px; margin-left: 0.75rem; font-size: 0.78rem; }
 /* The AniList picker and the duplicate warning are the same thing on screen — one panel over a
    dimmed page — so they share the shell and differ only inside it. */
 .anilist-modal-backdrop, .duplicate-modal-backdrop { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 4vw; background: rgba(7, 13, 26, 0.72); backdrop-filter: blur(8px); }
-.anilist-modal, .duplicate-modal { width: min(880px, 100%); max-height: 88vh; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px 8px 26px 8px; box-shadow: 0 30px 90px rgba(0, 0, 0, 0.4); overflow: auto; }
-.anilist-modal-header { display: grid; grid-template-columns: 56px minmax(0, 1fr) 42px; align-items: center; gap: 1rem; padding: 1.35rem 1.4rem; }
+.anilist-modal, .duplicate-modal { width: min(880px, 100%); max-height: 88vh; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); overflow: auto; }
+.anilist-modal-header { display: grid; grid-template-columns: 48px minmax(0, 1fr) 40px; align-items: center; gap: 0.9rem; padding: 1.1rem 1.25rem; }
+.anilist-modal-header h2, .duplicate-modal-header h2 { font-size: 1.2rem; }
 .anilist-modal-header h2, .anilist-modal-header p { margin: 0; }
 .anilist-modal-header p { margin-top: 0.3rem; color: var(--ink-soft); }
 .anilist-modal-header .eyebrow { color: var(--anilist-blue); margin-bottom: 0.25rem; }
-.anilist-modal-mark { width: 56px; height: 56px; display: grid; place-items: center; color: #ffffff; background: #162b4d; border-radius: 6px 6px 16px 6px; font: 900 0.8rem/1 Bahnschrift, sans-serif; }
+.anilist-modal-mark { width: 48px; height: 48px; display: grid; place-items: center; overflow: hidden; color: #ffffff; background: #162b4d; border-radius: 8px; font: 800 0.8rem/1 Bahnschrift, sans-serif; }
 .anilist-modal-mark img { width: 100%; height: 100%; object-fit: contain; }
-.anilist-modal-close { width: 42px; height: 42px; display: grid; place-items: center; padding: 0; color: var(--ink-soft); background: transparent; border: 1px solid var(--line); border-radius: 50%; cursor: pointer; }
-.anilist-modal-close:hover { color: var(--ink); background: var(--paper); }
+.anilist-modal-close { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; color: var(--ink-soft); background: transparent; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; transition: color 160ms ease, border-color 160ms ease; }
+.anilist-modal-close:hover { color: var(--ink); border-color: var(--ink-soft); }
 .anilist-modal-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-.anilist-picker { padding: 1.25rem 1.4rem 1.5rem; border-top: 1px solid var(--line); background: linear-gradient(120deg, rgba(2, 169, 255, 0.07), transparent 38%); }
+.anilist-picker { padding: 1.1rem 1.25rem 1.25rem; border-top: 1px solid var(--line); }
 .anilist-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0.65rem; margin-bottom: 1rem; }
 .anilist-search label { display: grid; gap: 0.35rem; }
 .anilist-search .eyebrow { color: var(--anilist-blue); margin: 0; }
-.anilist-search input { width: 100%; min-height: 42px; padding: 0.6rem 0.85rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 7px; }
+.anilist-search input { width: 100%; min-height: 42px; padding: 0 0.85rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
+.anilist-search input:focus { border-color: var(--anilist-blue); outline-offset: 1px; }
 .anilist-match-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
-.anilist-match { display: grid; grid-template-columns: 44px minmax(0, 1fr) 20px; align-items: center; gap: 0.8rem; min-width: 0; padding: 0.6rem; color: var(--ink); text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 6px 6px 16px 6px; cursor: pointer; transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease; }
-.anilist-match:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--anilist-blue); box-shadow: 0 7px 18px rgba(2, 169, 255, 0.12); }
+.anilist-match { display: grid; grid-template-columns: 44px minmax(0, 1fr) 20px; align-items: center; gap: 0.8rem; min-width: 0; padding: 0.6rem; color: var(--ink); text-align: left; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; transition: border-color 160ms ease; }
+.anilist-match:hover:not(:disabled) { border-color: var(--anilist-blue); }
 .anilist-match:disabled { opacity: 0.5; cursor: wait; }
-.anilist-match > img, .anilist-match > .cover-placeholder { width: 44px; height: 62px; object-fit: cover; border-radius: 3px 3px 9px 3px; }
+.anilist-match > img, .anilist-match > .cover-placeholder { width: 44px; height: 62px; object-fit: cover; border-radius: 6px; }
 .anilist-match span { min-width: 0; }
 .anilist-match strong, .anilist-match small { display: block; }
 .anilist-match strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -388,71 +492,95 @@
 .anilist-match svg { width: 20px; height: 20px; fill: none; stroke: var(--anilist-blue); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .anilist-tracking-error { display: block; margin-top: 1rem; }
 .duplicate-modal { width: min(560px, 100%); }
-.duplicate-modal-header { padding: 1.35rem 1.4rem 0.9rem; }
+.duplicate-modal-header { padding: 1.2rem 1.25rem 0.9rem; }
 .duplicate-modal-header h2, .duplicate-modal-header p { margin: 0; }
 .duplicate-modal-header p { margin-top: 0.45rem; color: var(--ink-soft); font-size: 0.9rem; line-height: 1.55; }
 .duplicate-modal-header .eyebrow { color: var(--bookmark); }
-.duplicate-list { list-style: none; padding: 0 1.4rem; margin: 0; }
-.duplicate-list li { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 0.9rem; padding: 0.75rem; background: var(--paper); border: 1px solid var(--line); border-radius: 6px 6px 16px 6px; }
-.duplicate-list li + li { margin-top: 0.6rem; }
-.duplicate-list img, .duplicate-list .cover-placeholder { width: 46px; height: 65px; object-fit: cover; border-radius: 3px 3px 9px 3px; }
+.duplicate-list { list-style: none; padding: 0 1.25rem; margin: 0; }
+.duplicate-list li { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 0.9rem; padding: 0.7rem; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
+.duplicate-list li + li { margin-top: 0.5rem; }
+.duplicate-list img, .duplicate-list .cover-placeholder { width: 46px; height: 65px; object-fit: cover; border-radius: 6px; }
 .duplicate-list strong, .duplicate-list small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .duplicate-list small { margin-top: 0.3rem; color: var(--ink-soft); font-size: 0.74rem; }
-.duplicate-list .button { min-height: 36px; padding: 0.45rem 0.85rem; font-size: 0.82rem; white-space: nowrap; }
-.duplicate-actions { display: flex; justify-content: flex-end; gap: 0.6rem; padding: 1.25rem 1.4rem 1.4rem; }
+.duplicate-list .button { min-height: 38px; padding: 0 0.85rem; font-size: 0.82rem; white-space: nowrap; }
+.duplicate-actions { display: flex; justify-content: flex-end; gap: 0.5rem; padding: 1.1rem 1.25rem 1.25rem; }
 button.result-row { width: 100%; text-align: left; cursor: pointer; font: inherit; appearance: none; }
 
-.sources-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; margin-bottom: clamp(1.5rem, 4vw, 2.8rem); }
+/* One compact row: the heading on the left, the count and the page's four actions on the right. */
+.sources-header { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 0.9rem 1.5rem; margin-bottom: 1.25rem; }
 .sources-header h1 { margin-bottom: 0; }
-.sources-header-actions { display: flex; align-items: center; gap: 0.7rem; padding-bottom: 0.1rem; }
-.sources-header-actions > span { color: var(--ink-soft); font: 700 0.72rem/1 ui-monospace, Consolas, monospace; white-space: nowrap; }
-.source-icon-button { width: 42px; min-width: 42px; height: 42px; display: inline-grid; place-items: center; padding: 0; color: var(--ink-soft); background: var(--surface); border: 1px solid var(--line); border-radius: 50% 50% 14px 50%; box-shadow: 0 7px 18px rgba(32, 48, 78, 0.08); cursor: pointer; transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease; }
-.source-icon-button:hover:not(:disabled), .source-icon-button.active { color: var(--aqua-ink); border-color: var(--aqua); background: var(--aqua-soft); box-shadow: 0 9px 22px rgba(37, 168, 166, 0.14); transform: translateY(-1px); }
+/* Muted for the library's reason: aqua is kept for what is on or updatable, and a label in it competed. */
+.sources-page .eyebrow { color: var(--ink-soft); }
+.sources-header-actions { display: flex; align-items: center; gap: 0.4rem; margin-left: auto; }
+.sources-header-actions > span { margin-right: 0.35rem; color: var(--ink-soft); font-size: 0.85rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Flat squares on a hairline, as on Discover and in the library's toolbar. Hover only firms the edge,
+   so the adult filter's pressed state (the tinted fill) never looks like a pointer passing over it. */
+.source-icon-button { width: 40px; min-width: 40px; height: 40px; display: inline-grid; place-items: center; padding: 0; color: var(--ink-soft); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease; }
+.source-icon-button:hover:not(:disabled) { color: var(--ink); border-color: var(--ink-soft); }
+.source-icon-button.active, .source-icon-button.active:hover:not(:disabled) { color: var(--aqua-ink); border-color: var(--aqua); background: var(--aqua-soft); }
 .source-icon-button:disabled { opacity: 0.5; cursor: wait; }
 .source-icon-button svg, .source-search-mark svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .source-icon-button.loading svg { animation: library-sync-spin 0.9s linear infinite; }
-.catalogue-callout { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding: 1.5rem; margin-bottom: 1.5rem; background: linear-gradient(110deg, var(--aqua-soft), var(--surface) 44%); border: 1px solid var(--line); border-radius: 8px 8px 24px 8px; position: relative; overflow: hidden; }
-.catalogue-callout::before { width: 4px; content: ""; position: absolute; inset: 0 auto 0 0; background: var(--aqua); }
-.catalogue-callout h2 { margin-bottom: 0.45rem; }
-.catalogue-callout p { color: var(--ink-soft); }
-.source-catalogue-add, .source-install-button { color: #ffffff; background: var(--bookmark); border-color: var(--bookmark); box-shadow: 0 8px 20px rgba(239, 91, 91, 0.22); }
+.catalogue-callout { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 1.1rem 1.2rem; margin-bottom: 1.25rem; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+.catalogue-callout h2 { margin-bottom: 0.35rem; font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
+.catalogue-callout p { margin: 0; color: var(--ink-soft); font-size: 0.9rem; line-height: 1.5; }
+.source-catalogue-add, .source-install-button { color: #ffffff; background: var(--bookmark); border-color: var(--bookmark); }
 .source-catalogue-add:hover:not(:disabled), .source-install-button:hover:not(:disabled) { color: #fff; background: var(--bookmark-dark); border-color: var(--bookmark-dark); }
 .source-update-button { color: var(--aqua-ink); background: var(--aqua-soft); border-color: transparent; }
-.source-update-all:not(:disabled) { color: var(--aqua-ink); background: var(--aqua-soft); border-color: var(--aqua); }
+.source-update-button:hover:not(:disabled) { color: var(--aqua-ink); border-color: var(--aqua); }
+.source-update-all:not(:disabled), .source-update-all:hover:not(:disabled) { color: var(--aqua-ink); background: var(--aqua-soft); border-color: var(--aqua); }
 .source-update-all:disabled:not(.loading) { cursor: default; }
-.source-remove-button:hover:not(:disabled) { color: var(--bookmark-dark); border-color: var(--bookmark); background: rgba(239, 91, 91, 0.08); }
-.source-toolbar { display: grid; grid-template-columns: minmax(260px, 1fr) auto; gap: 0.75rem; align-items: center; margin-bottom: 1.5rem; }
+.source-remove-button:hover:not(:disabled) { color: var(--bookmark-dark); border-color: var(--bookmark); background: color-mix(in srgb, var(--bookmark) 8%, var(--surface)); }
+.source-toolbar { display: grid; grid-template-columns: minmax(260px, 1fr) auto; gap: 0.5rem; align-items: center; margin-bottom: 1rem; }
 .source-toolbar .search-box { margin: 0; }
-.source-search-box { align-items: center; }
-.source-search-mark { width: 34px; height: 34px; display: grid; place-items: center; color: var(--ink-soft); background: var(--paper); border-radius: 50%; }
+/* Here the box is the field — it holds the input and a leading magnifier — so the focus cue goes on
+   the box rather than on the borderless input inside it. The magnifier comes after the input in the
+   markup and is drawn first, where a search field's glyph is expected. */
+.source-search-box { align-items: center; gap: 0; height: 42px; padding: 0 0.35rem 0 0.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; transition: border-color 160ms ease; }
+.source-search-box:hover { border-color: var(--ink-soft); }
+.source-search-box:focus-within { border-color: var(--bookmark); outline: 3px solid color-mix(in srgb, var(--aqua) 35%, transparent); outline-offset: 1px; }
+.search-box.source-search-box input, .search-box.source-search-box input:hover, .search-box.source-search-box input:focus { height: 100%; padding: 0 0.4rem; background: transparent; border: 0; outline: 0; }
+.source-search-mark { order: -1; width: 32px; height: 32px; flex: none; display: grid; place-items: center; color: var(--ink-soft); }
+.source-search-mark svg { width: 17px; height: 17px; }
 .adult-toggle { min-height: 42px; display: flex; align-items: center; gap: 0.55rem; color: var(--ink-soft); font-size: 0.85rem; font-weight: 700; }
 .adult-toggle input { accent-color: var(--bookmark); }
-.adult-filter-button.active { color: var(--bookmark-dark); background: rgba(239, 91, 91, 0.1); border-color: rgba(239, 91, 91, 0.28); box-shadow: 0 8px 20px rgba(239, 91, 91, 0.12); }
-.extension-list { display: grid; gap: 0.65rem; }
-.extension-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding: 0.85rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 6px 6px 16px 6px; }
-.extension-row.installed { border-left: 3px solid var(--aqua); padding-left: calc(1rem - 2px); }
-.extension-row img { width: 48px; height: 48px; object-fit: contain; border-radius: 8px; background: var(--paper); }
-.extension-copy h2 { margin: 0; font-size: 1rem; }
-.extension-copy p { margin: 0.3rem 0 0; color: var(--ink-soft); font: 700 0.72rem/1 ui-monospace, monospace; }
-.extension-actions { display: flex; gap: 0.5rem; }
+.adult-filter-button.active, .adult-filter-button.active:hover:not(:disabled) { color: var(--bookmark-dark); background: color-mix(in srgb, var(--bookmark) 10%, var(--surface)); border-color: var(--bookmark); }
+/* The installed sources as one list in one box, rows split by hairlines: a dozen separate cards read
+   as a dozen things competing for attention, where a list reads as one inventory. An empty list draws
+   nothing, so the empty state beside it is not followed by a sliver of border. */
+.extension-list { display: grid; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.extension-list:empty { display: none; }
+.extension-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 0.9rem; align-items: center; padding: 0.7rem 0.75rem 0.7rem 0.9rem; }
+.extension-row + .extension-row { border-top: 1px solid var(--line); }
+.extension-row img { width: 40px; height: 40px; object-fit: contain; border-radius: 8px; background: var(--paper); }
+.extension-copy { min-width: 0; }
+.extension-copy h2 { margin: 0; overflow: hidden; font-size: 0.95rem; font-weight: 600; letter-spacing: -0.01em; text-overflow: ellipsis; white-space: nowrap; }
+.extension-copy p { margin: 0.25rem 0 0; color: var(--ink-soft); font-size: 0.78rem; font-weight: 500; line-height: 1.3; }
+.extension-actions { display: flex; gap: 0.4rem; }
 
-.search-box { display: flex; gap: 0.75rem; padding: 0.7rem; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow); margin-bottom: 2rem; }
-.search-box.compact { margin-top: 1.5rem; box-shadow: none; }
-.search-box input { min-width: 0; flex: 1; border: 0; outline: 0; padding: 0 1rem; background: transparent; color: var(--ink); }
+/* The bare search box is a row of flat parts — Discover's field and the square buttons beside it —
+   rather than a pill wrapping them, so every part has its own edge to aim at. */
+.search-box { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; }
+.search-box.compact { margin-top: 1.5rem; }
+.search-box input { min-width: 0; flex: 1; height: 42px; padding: 0 0.9rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; transition: border-color 160ms ease; }
+.search-box input::placeholder { color: var(--ink-soft); }
+.search-box input:hover { border-color: var(--ink-soft); }
+.search-box input:focus { border-color: var(--bookmark); outline-offset: 1px; }
 .search-results { display: grid; gap: 0.75rem; }
 .source-result-groups { display: grid; gap: 2rem; margin-top: 1.5rem; }
 .source-result-group .shelf-heading { margin-bottom: 0.75rem; }
 .source-result-group .shelf-heading h3 { margin: 0; }
-.source-search-progress { display: grid; gap: 0.65rem; padding: 0.85rem 1rem; margin-top: 1.15rem; background: var(--paper); border: 1px solid var(--line); border-radius: 6px 6px 16px 6px; }
+.source-search-progress { display: grid; gap: 0.6rem; padding: 0.8rem 0.95rem; margin-top: 1rem; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
 .source-search-progress > div:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
-.source-search-progress strong { font: 800 0.84rem/1.2 Bahnschrift, "Arial Narrow", sans-serif; }
-.source-search-progress span { color: var(--ink-soft); font: 700 0.68rem/1.2 ui-monospace, Consolas, monospace; }
-.source-search-progress-track { height: 6px; overflow: hidden; background: var(--line); border-radius: 999px; }
-.source-search-progress-track i { display: block; height: 100%; background: linear-gradient(90deg, var(--aqua), var(--bookmark)); border-radius: inherit; transition: width 180ms ease; }
+.source-search-progress strong { font-size: 0.85rem; font-weight: 600; line-height: 1.2; }
+.source-search-progress span { color: var(--ink-soft); font: 600 0.68rem/1.2 ui-monospace, Consolas, monospace; }
+.source-search-progress-track { height: 4px; overflow: hidden; background: var(--line); border-radius: 999px; }
+.source-search-progress-track i { display: block; height: 100%; background: var(--bookmark); border-radius: inherit; transition: width 180ms ease; }
 .source-cache-status { display: inline-flex; margin-left: 0.6rem; vertical-align: middle; }
-.shelf-heading .nsfw-tag { padding: 0.24rem 0.42rem; color: #fff; background: var(--bookmark); border-radius: 999px; font: 900 0.58rem/1 ui-monospace, Consolas, monospace; letter-spacing: 0.08em; }
+.shelf-heading .nsfw-tag { padding: 0.24rem 0.42rem; color: #fff; background: var(--bookmark); border-radius: 6px; font: 800 0.58rem/1 ui-monospace, Consolas, monospace; letter-spacing: 0.08em; }
 .loose-match-toggle { margin-top: 1.25rem; }
-.search-all-sources { display: inline-flex; align-items: center; gap: 0.55rem; margin: 0.3rem 0 0.9rem; }
+.search-all-sources { display: inline-flex; align-items: center; gap: 0.55rem; margin: 0.3rem 0 0.9rem; color: var(--ink); background: var(--paper); border-color: var(--line); }
+.search-all-sources:hover:not(:disabled) { border-color: var(--ink-soft); transform: none; }
 .search-all-sources svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .search-all-sources small { color: var(--ink-soft); font-weight: 600; }
 
@@ -463,11 +591,11 @@ button.result-row { width: 100%; text-align: left; cursor: pointer; font: inheri
 /* How patient the search is: a setting, not an errand. It used to borrow `.button quiet`, which made
    it the identical twin of "Search again" standing beside it — one pill saying do this, another pill
    the same shape and weight saying you are already like this. So it stops being a pill. A recessed
-   track on the panel's surface, a knob that travels, and the squared bottom-right corner the app puts
-   on every card and menu: unmistakably from here, unmistakably not a verb.
+   track on the panel's surface and a knob that travels: unmistakably a setting, unmistakably not a
+   verb.
    (The old `.active` rule reached for `--accent`, a token this palette never defined, so the one cue
    the two states had was silently dropped — the on state differed by wording alone.) */
-.patience-switch { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 42px; padding: 0.4rem 0.95rem 0.4rem 0.5rem; color: var(--ink-soft); background: var(--paper); border: 1px solid var(--line); border-radius: 999px 999px 16px 999px; cursor: pointer; white-space: nowrap; font-size: 0.85rem; font-weight: 700; line-height: 1.2; transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, transform 160ms ease; }
+.patience-switch { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 42px; padding: 0.4rem 0.9rem 0.4rem 0.6rem; color: var(--ink-soft); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; white-space: nowrap; font-size: 0.85rem; font-weight: 700; line-height: 1.2; transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, transform 160ms ease; }
 .patience-switch:hover { color: var(--ink); border-color: var(--aqua); }
 /* Down, not up. `.button` lifts on hover because it is about to send you somewhere; a switch is a
    thing you press into place. */
@@ -489,24 +617,25 @@ button.result-row { width: 100%; text-align: left; cursor: pointer; font: inheri
   .patience-track::after { transition: none; }
 }
 
-.result-row { display: grid; grid-template-columns: 82px minmax(0, 1fr) auto; gap: 1.2rem; align-items: center; padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 6px 6px 18px 6px; }
-.result-row img { width: 82px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 3px 3px 10px 3px; }
-.result-copy h2 { margin-bottom: 0.5rem; }
+.result-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding: 0.75rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 12px; transition: border-color 160ms ease; }
+button.result-row:hover { border-color: var(--ink-soft); }
+.result-row img, .result-row > .cover-placeholder { width: 64px; height: auto; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; }
+.result-copy h2 { margin-bottom: 0; font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; }
 .summary { color: var(--ink-soft); line-height: 1.6; }
 
 /* The reader's own line about a title, above the source's description.
    A row rather than a block so the pencil sits at the end of the note instead of under it, and the
    empty state is then just the row with nothing before the button. */
-.manga-note { display: flex; align-items: flex-start; gap: 0.5rem; margin: 0 0 0.7rem; }
+.manga-note { display: flex; align-items: flex-start; gap: 0.5rem; max-width: 680px; margin: 0 0 0.7rem; }
 .manga-note.editing { flex-direction: column; align-items: stretch; }
 /* Marked as the reader's with a rule down the side — the one thing on this page they wrote. */
 .manga-note-text { flex: 1; margin: 0; padding-left: 0.7rem; border-left: 2px solid var(--aqua); color: var(--ink); line-height: 1.55; font-size: 0.92rem; white-space: pre-wrap; }
 .manga-note-input { width: 100%; padding: 0.6rem 0.7rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; resize: vertical; font: inherit; font-size: 0.92rem; line-height: 1.55; }
 .manga-note-input:focus-visible { outline: none; border-color: var(--aqua); }
 .manga-note-actions { display: flex; gap: 0.3rem; justify-content: flex-end; margin-top: 0.35rem; }
-/* Smaller than .chapter-icon-button's 42px: that one anchors a toolbar, this one rides beside a
+/* Smaller than .chapter-icon-button's 40px: that one anchors a toolbar, this one rides beside a
    sentence and would shout at that size. */
-.detail-icon-button { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; flex: none; padding: 0; color: var(--ink-soft); background: transparent; border: 1px solid transparent; border-radius: 7px; cursor: pointer; transition: color 160ms ease, background 160ms ease, border-color 160ms ease; }
+.detail-icon-button { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; flex: none; padding: 0; color: var(--ink-soft); background: transparent; border: 1px solid transparent; border-radius: 8px; cursor: pointer; transition: color 160ms ease, background 160ms ease, border-color 160ms ease; }
 .detail-icon-button:hover { color: var(--ink); background: var(--surface); border-color: var(--line); }
 .detail-icon-button svg { width: 16px; height: 16px; }
 /* Only the pencil fades: it is an offer, not a control, and at full strength on a page with no note
@@ -515,38 +644,45 @@ button.result-row { width: 100%; text-align: left; cursor: pointer; font: inheri
 .manga-note:hover .manga-note-edit, .manga-note-edit:focus-visible { opacity: 1; }
 .result-copy .summary { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
-.settings-card { display: grid; grid-template-columns: minmax(180px, 0.8fr) minmax(260px, 1.2fr); gap: 2rem; align-items: center; padding: 1.7rem 0; border-top: 1px solid var(--line); }
-.settings-card p { color: var(--ink-soft); line-height: 1.55; }
+/* Each setting is a bordered surface of its own: the copy on the left, its control on the right. The
+   nested lists, inputs and tiles inside it step back down to --paper so they still read as things
+   inside the card rather than merging into it. */
+.settings-card { display: grid; grid-template-columns: minmax(180px, 0.8fr) minmax(260px, 1.2fr); gap: 1.25rem 2rem; align-items: center; padding: 1.25rem 1.4rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.settings-card h2 { margin: 0 0 0.35rem; font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
+.settings-card p { margin: 0; color: var(--ink-soft); font-size: 0.88rem; line-height: 1.55; }
 .connection-action { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; }
 /* The AniList connection, as a banner heading the page rather than a row inside it. */
-.anilist-banner { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1.4rem; position: relative; overflow: hidden; padding: 1.35rem 1.5rem; margin-bottom: 2.5rem; background: linear-gradient(105deg, var(--aqua-soft), var(--surface) 46%); border: 1px solid var(--line); border-radius: 9px 9px 26px 9px; box-shadow: 0 14px 34px rgba(32, 48, 78, 0.09); }
-.anilist-banner::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--aqua); }
-.tracker-avatar { width: 84px; height: 84px; flex: none; object-fit: cover; background: var(--cover-bg); border: 1px solid var(--line); border-radius: 7px 7px 20px 7px; box-shadow: 0 8px 20px rgba(32, 48, 78, 0.12); }
-.tracker-avatar-blank { display: grid; place-items: center; color: var(--ink-soft); font: 800 2rem/1 Bahnschrift, "Arial Narrow", sans-serif; text-transform: uppercase; }
+.anilist-banner { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1.4rem; position: relative; overflow: hidden; padding: 1.35rem 1.5rem; margin-bottom: 2.5rem; background: linear-gradient(105deg, var(--aqua-soft), var(--surface) 46%); border: 1px solid var(--line); border-radius: 12px; }
+.anilist-banner::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--aqua); }
+.tracker-avatar { width: 64px; height: 64px; flex: none; object-fit: cover; background: var(--cover-bg); border: 1px solid var(--line); border-radius: 10px; }
+.tracker-avatar-blank { display: grid; place-items: center; color: var(--ink-soft); font-size: 1.5rem; font-weight: 700; line-height: 1; text-transform: uppercase; }
 .anilist-banner-copy { min-width: 0; }
-.anilist-banner-status { display: flex; align-items: center; gap: 0.5rem; color: var(--aqua-ink); font: 700 0.72rem/1 ui-monospace, Consolas, monospace; letter-spacing: 0.14em; text-transform: uppercase; }
+.anilist-banner-status { display: flex; align-items: center; gap: 0.5rem; color: var(--aqua-ink); font-size: 0.7rem; font-weight: 700; line-height: 1; letter-spacing: 0.08em; text-transform: uppercase; }
 .anilist-banner-status .status-dot { width: 8px; height: 8px; box-shadow: none; }
 .anilist-banner h2 { margin: 0.5rem 0 0.55rem; overflow: hidden; font-size: clamp(1.5rem, 3vw, 1.95rem); text-overflow: ellipsis; white-space: nowrap; }
-.anilist-banner-actions { display: flex; align-items: center; gap: 0.6rem; }
-.settings-icon-button { width: 42px; min-width: 42px; height: 42px; display: inline-grid; place-items: center; padding: 0; color: var(--ink-soft); background: var(--surface); border: 1px solid var(--line); border-radius: 50% 50% 14px 50%; box-shadow: 0 7px 18px rgba(32, 48, 78, 0.08); cursor: pointer; transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease; }
-.settings-icon-button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 9px 22px rgba(37, 168, 166, 0.14); }
+.anilist-banner-actions { display: flex; align-items: center; gap: 0.5rem; }
+.settings-icon-button { width: 38px; min-width: 38px; height: 38px; display: inline-grid; place-items: center; padding: 0; color: var(--ink-soft); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease; }
+.settings-icon-button:hover:not(:disabled) { color: var(--ink); border-color: var(--ink-soft); }
 .settings-icon-button:disabled { opacity: 0.5; cursor: wait; }
-.settings-icon-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.settings-icon-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .settings-icon-button.loading svg { animation: library-sync-spin 0.9s linear infinite; }
-.settings-connect-button { color: #fff; background: var(--bookmark); border-color: var(--bookmark); box-shadow: 0 8px 20px rgba(239, 91, 91, 0.22); }
+/* Inside a card the square sits on the card's own surface, so it takes the page colour to keep an
+   edge; on the tracker banner and in the rail it stays on --surface. */
+.settings-card .settings-icon-button { background: var(--paper); }
+.settings-connect-button { color: #fff; background: var(--bookmark); border-color: var(--bookmark); }
 .settings-connect-button:hover:not(:disabled) { color: #fff; background: var(--bookmark-dark); border-color: var(--bookmark-dark); }
 .settings-disconnect-button:hover:not(:disabled) { color: var(--bookmark-dark); border-color: var(--bookmark); background: rgba(239, 91, 91, 0.08); }
-.settings-import-button { color: var(--aqua-ink); background: var(--aqua-soft); border-color: transparent; box-shadow: 0 8px 20px rgba(37, 168, 166, 0.18); }
+.settings-import-button, .settings-card .settings-import-button { color: var(--aqua-ink); background: var(--aqua-soft); border-color: transparent; }
 .settings-import-button:hover:not(:disabled) { color: var(--aqua-ink); border-color: var(--aqua); background: var(--aqua-soft); }
 .settings-export-button:hover:not(:disabled) { color: var(--aqua-ink); border-color: var(--aqua); background: var(--aqua-soft); }
 .settings-restore-button:hover:not(:disabled) { color: var(--bookmark-dark); border-color: var(--bookmark); background: rgba(239, 91, 91, 0.08); }
 /* The confirmation is a third child of the two-column settings grid, so it has to span both. */
-.restore-confirm { grid-column: 1 / -1; margin-top: 1.2rem; padding: 1.1rem 1.3rem; background: var(--surface); border: 1px solid var(--line); border-radius: 6px 6px 16px 6px; }
+.restore-confirm { grid-column: 1 / -1; margin-top: 0.2rem; padding: 1rem 1.15rem; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
 .restore-confirm p { margin: 0 0 0.6rem; }
 .restore-confirm ul { margin: 0 0 0.8rem; padding-left: 1.2rem; color: var(--ink-soft); line-height: 1.7; }
 .restore-confirm small { color: var(--ink-soft); }
 .restore-confirm-actions { display: flex; justify-content: flex-end; gap: 0.6rem; }
-.restore-confirm-actions button { padding: 0.5rem 1rem; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 4px 4px 12px 4px; cursor: pointer; transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease; }
+.restore-confirm-actions button { min-height: 38px; padding: 0.5rem 1rem; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 10px; font-weight: 600; cursor: pointer; transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease; }
 .restore-confirm-actions button:hover:not(:disabled) { border-color: var(--ink-soft); }
 .restore-confirm-actions button:disabled { opacity: 0.5; cursor: wait; }
 .restore-confirm-actions .danger { color: #fff; background: var(--bookmark); border-color: var(--bookmark); }
@@ -558,43 +694,51 @@ button.result-row { width: 100%; text-align: left; cursor: pointer; font: inheri
 .auto-backup-status.warn { color: var(--bookmark-dark); }
 .auto-backup-schedule { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
 .auto-backup-schedule label { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--ink-soft); font-size: 0.85rem; }
-.auto-backup-schedule input { min-height: 38px; padding: 0.4rem 0.55rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 7px; font: inherit; font-size: 0.85rem; }
+.auto-backup-schedule input { min-height: 38px; padding: 0.4rem 0.55rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 0.85rem; }
 .auto-backup-schedule input[type="number"] { width: 62px; }
 .auto-backup-schedule .settings-icon-button { width: 38px; min-width: 38px; height: 38px; margin-left: auto; }
 .auto-backup-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
-.auto-backup-list li { display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0.5rem 0.45rem 0.7rem; background: var(--surface); border: 1px solid var(--line); border-radius: 5px 5px 14px 5px; }
+.auto-backup-list li { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0.4rem 0.4rem 0.75rem; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
 .auto-backup-list li > span { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 0.5rem; font-size: 0.85rem; }
-.auto-backup-list small { color: var(--ink-soft); font: 700 0.72rem/1 ui-monospace, Consolas, monospace; }
+.auto-backup-list small { color: var(--ink-soft); font-size: 0.75rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 /* Which row the confirmation below is about — the question names a date, the list shows which one. */
 .auto-backup-list li.chosen { border-color: var(--aqua); background: var(--aqua-soft); }
-.auto-backup-list .settings-icon-button { width: 34px; min-width: 34px; height: 34px; box-shadow: none; }
+.auto-backup-list .settings-icon-button { width: 34px; min-width: 34px; height: 34px; border-radius: 8px; }
 .auto-backup-list .settings-icon-button svg { width: 16px; height: 16px; }
 /* A third child of the two-column settings grid, like .restore-confirm, so it spans both. */
 .category-manager { grid-column: 1 / -1; margin-top: 1.2rem; }
 .category-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.6rem; max-width: 460px; }
-.category-add input, .category-rename { min-height: 42px; padding: 0.6rem 0.85rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 7px; font: inherit; }
+.category-add input, .category-rename { min-height: 40px; padding: 0.55rem 0.85rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; font: inherit; }
 .category-manager .inline-error { margin: 0.7rem 0 0; }
-.category-rows { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
-.category-rows li { display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.7rem 0.55rem 0.9rem; background: var(--surface); border: 1px solid var(--line); border-radius: 5px 5px 14px 5px; }
+.category-rows { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.4rem; }
+.category-rows li { display: flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.4rem 0.4rem 0.85rem; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
 .category-rows li strong, .category-rename, .category-question { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.category-rows li strong { font-size: 0.95rem; }
-.category-rows .settings-icon-button { flex: none; width: 36px; min-width: 36px; height: 36px; box-shadow: none; }
+.category-rows li strong { font-size: 0.92rem; font-weight: 600; }
+.category-rows .settings-icon-button { flex: none; width: 36px; min-width: 36px; height: 36px; border-radius: 8px; }
 .category-rows .settings-icon-button svg { width: 17px; height: 17px; }
-.category-count { flex: none; min-width: 2rem; text-align: right; color: var(--ink-soft); font: 700 0.72rem/1 ui-monospace, Consolas, monospace; }
+.category-count { flex: none; min-width: 2rem; text-align: right; color: var(--ink-soft); font-size: 0.78rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .category-question { font-size: 0.85rem; font-weight: 700; }
 /* The virtual category: a row so the count of unfiled titles has somewhere to live, with the reason
-   it carries no controls said out loud rather than left as a missing button. */
-.category-default { background: var(--paper); }
+   it carries no controls said out loud rather than left as a missing button. The real rows are filled
+   and solid, so this one is the hollow, dashed one — not a category you made. */
+.category-rows li.category-default { padding-block: 0.6rem; background: transparent; border-style: dashed; }
 .category-default strong { flex: none; color: var(--ink-soft); }
 .category-default small { flex: 1 1 auto; min-width: 0; }
 .category-default small { color: var(--ink-soft); font-size: 0.75rem; line-height: 1.45; white-space: normal; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-.theme-options { display: flex; justify-content: flex-end; gap: 0.65rem; }
-.theme-option { width: 82px; height: 58px; display: grid; place-items: center; padding: 4px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px 6px 16px 6px; cursor: pointer; transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease; }
-.theme-option:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(25, 37, 62, 0.1); }
+/* Six swatches no longer fit the card's right-hand column, so the theme card puts them under its copy
+   instead, in a row that wraps rather than overflowing the card. */
+.settings-card.settings-theme-card { grid-template-columns: minmax(0, 1fr); }
+/* The nightly-backup controls run several rows tall, and a heading centred against them floated
+   halfway down the card; it starts at the top with them instead. */
+.settings-card.settings-auto-backup-card { align-items: start; }
+.theme-options { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
+.settings-theme-card .theme-options { justify-content: flex-start; }
+.theme-option { width: 76px; height: 54px; display: grid; place-items: center; padding: 4px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; transition: border-color 160ms ease, box-shadow 160ms ease; }
+.theme-option:hover { border-color: var(--ink-soft); }
 .theme-option.active { border-color: var(--aqua); box-shadow: 0 0 0 3px var(--aqua-soft); }
-.theme-preview { width: 100%; height: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 12px 1fr; gap: 4px; padding: 5px; border-radius: 3px 3px 11px 3px; overflow: hidden; }
+.theme-preview { width: 100%; height: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 12px 1fr; gap: 4px; padding: 5px; border-radius: 6px; overflow: hidden; }
 .theme-preview i { display: block; border-radius: 2px; }
 .theme-preview i:first-child { grid-column: 1 / -1; }
 .theme-preview.light { background: #eef1f7; border: 1px solid #d7deea; }
@@ -613,97 +757,127 @@ button.result-row { width: 100%; text-align: left; cursor: pointer; font: inheri
 .theme-preview.sepia { background: #f4ecdd; border: 1px solid #e0d3bd; }
 .theme-preview.sepia i { background: #fdf6e8; }
 .theme-preview.sepia i:first-child { background: #3b2f24; }
+.theme-preview.black { background: #000000; border: 1px solid #2a2a2a; }
+.theme-preview.black i { background: #161616; }
+.theme-preview.black i:first-child { background: #ff6971; }
 
 /* The language is one of the few settings that can be drawn as the word for itself, so the control
-   is the two-letter tag, sized and framed like the theme swatches beside it. */
+   is the two-letter tag, framed like the theme swatches on the Appearance pane. */
 .language-options { display: flex; justify-content: flex-end; gap: 0.65rem; }
-.language-option { width: 58px; height: 58px; display: grid; place-items: center; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.08em; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px 6px 16px 6px; cursor: pointer; transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease; }
-.language-option:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(25, 37, 62, 0.1); }
+.language-option { width: 54px; height: 54px; display: grid; place-items: center; font-size: 0.9rem; font-weight: 700; letter-spacing: 0.08em; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; transition: border-color 160ms ease, box-shadow 160ms ease; }
+.language-option:hover { border-color: var(--ink-soft); }
 .language-option.active { border-color: var(--aqua); box-shadow: 0 0 0 3px var(--aqua-soft); }
 
-.manga-hero { display: grid; grid-template-columns: minmax(180px, 250px) minmax(0, 1fr); gap: clamp(2rem, 6vw, 5rem); align-items: end; margin-bottom: 4rem; }
-.manga-hero > img, .manga-hero > .cover-placeholder { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px 6px 28px 6px; box-shadow: var(--shadow); }
-.manga-hero .summary { max-width: 760px; }
-.genre-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; max-width: 760px; padding: 0; margin: 0.2rem 0 0; list-style: none; }
-.genre-chip { display: inline-block; padding: 0.34rem 0.66rem; color: var(--ink-soft); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; text-decoration: none; font-size: 0.78rem; font-weight: 700; transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease; }
-.genre-chip:hover { color: var(--aqua-ink); background: var(--aqua-soft); border-color: var(--aqua); }
-.pipeline-panel, .chapters-panel { padding: clamp(1.2rem, 3vw, 2rem); margin-bottom: 1.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px 8px 24px 8px; }
-.section-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-.chapter-controls { display: flex; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
-.source-picker-controls { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; justify-content: flex-end; }
-.source-picker-close { width: 42px; min-width: 42px; padding: 0; color: var(--ink-soft); }
+/* The title page: the cover on the left and everything about the title on its right, top-aligned so
+   the name sits level with the top of the cover rather than sinking to its foot. The cover is framed
+   by a hairline instead of a drop shadow, which on a black page only ever showed as a grey smudge. */
+.manga-hero { display: grid; grid-template-columns: minmax(160px, 220px) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 2.75rem); align-items: start; margin-bottom: 2.5rem; }
+.manga-hero > img, .manga-hero > .cover-placeholder { width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; border: 1px solid var(--line); border-radius: 10px; }
+/* The source line over the title is a label, not a link or a state, so it is muted like the other
+   pages' labels; the accent stays with the things that can be pressed. */
+.manga-hero > div > .eyebrow { margin-bottom: 0.5rem; color: var(--ink-soft); }
+.manga-hero h1 { margin-bottom: 0.75rem; font-size: clamp(1.6rem, 3.2vw, 2.25rem); line-height: 1.12; overflow-wrap: anywhere; }
+.manga-hero .summary { max-width: 680px; margin: 1.5rem 0 0; font-size: 0.95rem; }
+.genre-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; max-width: 680px; padding: 0; margin: 0.25rem 0 0; list-style: none; }
+.genre-chip { display: inline-flex; align-items: center; min-height: 30px; padding: 0.25rem 0.65rem; color: var(--ink-soft); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; text-decoration: none; font-size: 0.78rem; font-weight: 600; transition: color 160ms ease, border-color 160ms ease; }
+.genre-chip:hover { color: var(--ink); border-color: var(--ink-soft); }
+/* The source picker is a panel that comes and goes, so it keeps a box of its own. The chapters do not:
+   the list is already one bordered box, and a box around that box (with the continue card in it too)
+   drew three frames inside each other. */
+.pipeline-panel { padding: clamp(1rem, 2.5vw, 1.4rem); margin-bottom: 1.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.chapters-panel { margin-bottom: 1.5rem; }
+.section-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 0.75rem 1rem; }
+.section-heading .eyebrow { margin-bottom: 0.3rem; color: var(--ink-soft); }
+.section-heading h2 { margin-bottom: 0; font-size: 1.2rem; font-weight: 600; letter-spacing: -0.01em; }
+.chapter-controls { display: flex; align-items: flex-end; gap: 0.4rem; flex-wrap: wrap; }
+.chapter-controls .source-select { margin-right: 0.35rem; }
+.source-picker-controls { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end; }
+.source-picker-close { width: 40px; min-width: 40px; padding: 0; color: var(--ink-soft); }
 .source-picker-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-.chapter-icon-button { width: 42px; min-width: 42px; padding: 0; color: var(--ink-soft); background: var(--surface); }
-.chapter-icon-button:hover:not(:disabled) { color: var(--ink); background: var(--surface); box-shadow: 0 7px 18px rgba(32, 48, 78, 0.1); }
-.chapter-icon-button svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+/* Flat squares on a hairline, the control the library's toolbar is built from. Hover only firms the
+   edge: the tinted fills below are states (a filter in force, a delete armed), and a pointer passing
+   over a button should never look like one of them. */
+.chapter-icon-button { width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0; color: var(--ink-soft); }
+.chapter-icon-button:hover:not(:disabled) { color: var(--ink); border-color: var(--ink-soft); transform: none; }
+.chapter-icon-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .chapter-filter-button.filter-all { color: var(--ink-soft); }
-.chapter-filter-button.filter-unread { color: var(--bookmark-dark); background: rgba(239, 91, 91, 0.1); border-color: transparent; }
+.chapter-filter-button.filter-unread { color: var(--bookmark-dark); background: color-mix(in srgb, var(--bookmark) 10%, transparent); border-color: transparent; }
 .chapter-filter-button.filter-unread circle { fill: currentColor; stroke: currentColor; }
 .chapter-filter-button.filter-read { color: var(--aqua-ink); background: var(--aqua-soft); border-color: transparent; }
-.chapter-filter-button.filter-bookmarked { color: var(--bookmark); background: rgba(239, 91, 91, 0.1); border-color: transparent; }
+.chapter-filter-button.filter-bookmarked { color: var(--bookmark); background: color-mix(in srgb, var(--bookmark) 10%, transparent); border-color: transparent; }
 .chapter-filter-button.filter-bookmarked .ribbon { fill: currentColor; }
 .sort-order-button { color: var(--aqua-ink); background: var(--aqua-soft); border-color: transparent; }
 /* Armed, the button reads as the deletion it is about to confirm — before the notice below says so. */
 .chapter-cleanup-read:hover:not(:disabled) { color: var(--bookmark-dark); }
-.chapter-cleanup-read.armed { color: var(--bookmark-dark); background: rgba(239, 91, 91, 0.1); border-color: transparent; }
+.chapter-cleanup-read.armed { color: var(--bookmark-dark); background: color-mix(in srgb, var(--bookmark) 10%, transparent); border-color: transparent; }
 .refresh-chapters-button.loading svg { animation: refresh-chapters-spin 800ms linear infinite; }
 @keyframes refresh-chapters-spin { to { transform: rotate(360deg); } }
-.page-count-button { width: 42px; min-width: 42px; padding: 0; color: var(--aqua); background: var(--aqua-soft); border-color: transparent; box-shadow: inset 0 0 0 1px rgba(37, 168, 166, 0.2); }
-.page-count-button:hover:not(:disabled) { color: var(--aqua-ink); background: var(--aqua-soft); box-shadow: inset 0 0 0 1px var(--aqua), 0 7px 18px rgba(37, 168, 166, 0.14); }
+.page-count-button { width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0; color: var(--aqua); background: var(--aqua-soft); border-color: transparent; }
+.page-count-button:hover:not(:disabled) { color: var(--aqua-ink); background: var(--aqua-soft); border-color: var(--aqua); transform: none; }
 .page-count-button svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 .page-count-button .page-stack { opacity: 0.55; }
 .page-count-button.loading svg { animation: page-count-pulse 900ms ease-in-out infinite alternate; }
 @keyframes page-count-pulse { to { opacity: 0.35; transform: scale(0.88); } }
-.continue-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1.25rem; margin: 1.5rem 0 0.5rem; padding: 1.15rem 1.25rem 1.15rem 1.55rem; color: var(--continue-text); background: var(--continue-bg); border-radius: 7px 7px 20px 7px; position: relative; overflow: hidden; }
-.continue-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--bookmark); }
-.continue-card::after { content: ""; position: absolute; width: 110px; height: 110px; right: 18%; bottom: -88px; border: 16px solid var(--continue-ring); border-radius: 50%; }
-.continue-card > div, .continue-card .continue-button { position: relative; z-index: 1; }
-.continue-card .eyebrow { color: #7fd7d4; margin-bottom: 0.35rem; }
+/* Where to pick up: a flat card on a hairline whose one coloured thing is the button that does it. The
+   dark slab, the stripe and the ring it used to wear made it the loudest block on the page, louder
+   than the title above it. */
+.continue-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem; margin: 1.25rem 0 0; padding: 0.95rem 1rem 0.95rem 1.15rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.continue-card .eyebrow { color: var(--ink-soft); margin-bottom: 0.3rem; }
 .continue-card strong, .continue-card small { display: block; }
-.continue-card strong { font-family: Bahnschrift, "Arial Narrow", sans-serif; font-size: 1.15rem; }
-.continue-card small { color: var(--continue-muted); margin-top: 0.3rem; }
-.continue-card.caught-up { color: var(--ink); background: var(--aqua-soft); }
+.continue-card strong { font-size: 1.02rem; font-weight: 600; line-height: 1.3; }
+.continue-card small { color: var(--ink-soft); margin-top: 0.25rem; font-size: 0.85rem; }
+.continue-card .continue-button { min-height: 44px; padding: 0 1.15rem; }
+/* Caught up has no button, so the label carries the difference: the accent kept for "done". */
+.continue-card.caught-up { background: transparent; }
 .continue-card.caught-up .eyebrow { color: var(--aqua-ink); }
-.continue-card.caught-up small { color: var(--ink-soft); }
 .bound-torrent { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.85rem; align-items: center; padding: 1rem 0; }
 .bound-torrent strong, .bound-torrent small, .torrent-row strong, .torrent-row small { display: block; }
 .bound-torrent small, .torrent-row small { color: var(--ink-soft); margin-top: 0.3rem; }
 .torrent-results { display: grid; }
 .torrent-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
-.hero-actions { display: flex; align-items: center; gap: 1rem; margin-top: 1.5rem; }
-.library-heart-button { width: 48px; min-width: 48px; height: 48px; padding: 0; color: var(--ink-soft); background: var(--surface); border-color: var(--line); border-radius: 50% 50% 16px 50%; box-shadow: 0 8px 22px rgba(32, 48, 78, 0.09); }
-.library-heart-button:hover:not(:disabled) { color: var(--bookmark); border-color: var(--bookmark); background: var(--surface); box-shadow: 0 10px 26px rgba(239, 91, 91, 0.17); }
-.library-heart-button svg { width: 23px; height: 23px; fill: transparent; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: fill 160ms ease, transform 160ms ease; }
-.library-heart-button.in-library { color: #fff; background: var(--bookmark); border-color: var(--bookmark); box-shadow: 0 9px 24px rgba(239, 91, 91, 0.26); }
+/* The row of things to do with the title: 44px squares on a hairline, flat until they are on. The
+   heart is the one that fills, in the bookmark colour, because being in the library is the state the
+   rest of the app keys off. */
+.hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
+.library-heart-button { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; color: var(--ink-soft); background: var(--surface); border-color: var(--line); border-radius: 10px; }
+.library-heart-button:hover:not(:disabled) { color: var(--bookmark); border-color: var(--bookmark); background: var(--surface); transform: none; }
+.library-heart-button svg { width: 21px; height: 21px; fill: transparent; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: fill 160ms ease, transform 160ms ease; }
+.library-heart-button.in-library { color: #fff; background: var(--bookmark); border-color: var(--bookmark); }
 .library-heart-button.in-library svg { fill: currentColor; }
 .library-heart-button.loading svg { animation: library-heart-beat 600ms ease-in-out infinite alternate; }
-.share-source-button { width: 48px; min-width: 48px; height: 48px; padding: 0; color: var(--ink-soft); background: var(--surface); border-color: var(--line); border-radius: 50% 50% 16px 50%; box-shadow: 0 8px 22px rgba(32, 48, 78, 0.09); }
-.share-source-button:hover:not(:disabled) { color: var(--aqua); border-color: var(--aqua); background: var(--surface); box-shadow: 0 10px 26px rgba(37, 168, 166, 0.17); }
+.share-source-button { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; color: var(--ink-soft); background: var(--surface); border-color: var(--line); border-radius: 10px; }
+.share-source-button:hover:not(:disabled) { color: var(--ink); border-color: var(--ink-soft); background: var(--surface); transform: none; }
 .share-source-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 @keyframes library-heart-beat { to { opacity: 0.45; transform: scale(0.82); } }
-.chapter-list { list-style: none; padding: 0; margin: 1rem 0 0; }
+/* The chapters as one list in one box, rows split by hairlines, as on Sources and Downloads. The box
+   clips its rows, so a read row's wash stops at the rounded corners instead of running past them. */
+.chapter-list { list-style: none; padding: 0; margin: 1rem 0 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 /* The row is a link plus a sibling button, so the link takes the space and the button sits at its
    end rather than inside it. */
-.chapter-list li { display: flex; align-items: center; gap: 0.4rem; border-top: 1px solid var(--line); transition: opacity 160ms ease, background-color 160ms ease; }
+.chapter-list li { display: flex; align-items: center; gap: 0.3rem; padding: 0 0.5rem 0 1rem; transition: opacity 160ms ease, background-color 160ms ease; }
+.chapter-list li + li { border-top: 1px solid var(--line); }
 .chapter-list li > a { flex: 1; min-width: 0; }
-.chapter-download-button, .chapter-bookmark-button { flex: none; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; color: var(--ink-soft); background: transparent; border: 1px solid transparent; border-radius: 50% 50% 12px 50%; cursor: pointer; transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease; }
+.chapter-download-button, .chapter-bookmark-button { flex: none; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; color: var(--ink-soft); background: transparent; border: 1px solid transparent; border-radius: 8px; cursor: pointer; transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease; }
 .chapter-download-button:hover { color: var(--aqua-ink); background: var(--aqua-soft); border-color: var(--aqua); }
 .chapter-download-button svg, .chapter-bookmark-button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 /* Kept visible on every row rather than revealed on hover: half these rows are read on a phone,
    where there is no hover to reveal anything with. */
-.chapter-bookmark-button:hover { color: var(--bookmark-dark); background: rgba(239, 91, 91, 0.08); border-color: var(--bookmark); }
+.chapter-bookmark-button:hover { color: var(--bookmark-dark); background: color-mix(in srgb, var(--bookmark) 8%, transparent); border-color: var(--bookmark); }
 .chapter-bookmark-button.marked { color: var(--bookmark); }
 .chapter-bookmark-button.marked svg { fill: currentColor; }
 .chapter-download-button.downloaded { color: var(--aqua); }
-.chapter-download-button.downloaded:hover { color: var(--bookmark-dark); background: rgba(239, 91, 91, 0.08); border-color: var(--bookmark); }
+.chapter-download-button.downloaded:hover { color: var(--bookmark-dark); background: color-mix(in srgb, var(--bookmark) 8%, transparent); border-color: var(--bookmark); }
 .chapter-download-button.queued { color: var(--aqua-ink); background: var(--aqua-soft); }
-.chapter-download-button.queued.failed { color: var(--bookmark-dark); background: rgba(239, 91, 91, 0.1); }
+.chapter-download-button.queued.failed { color: var(--bookmark-dark); background: color-mix(in srgb, var(--bookmark) 10%, transparent); }
 .download-percent { font: 800 0.68rem/1 ui-monospace, Consolas, monospace; }
 
 .chapter-list li.read { opacity: 0.48; background: linear-gradient(90deg, var(--read-wash), transparent 70%); }
 .chapter-list li.read:hover { opacity: 0.72; }
 .chapter-list li.read a > span { color: var(--ink-soft); }
-.chapter-list a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.9rem 0.2rem; text-decoration: none; }
+.chapter-list a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.8rem 0; color: var(--ink); text-decoration: none; }
+/* An unread row leads with a small bookmark-coloured dot, so what is left to read can be found by
+   scanning the left edge alone. Decoration only: read rows say so in words, with the marker. */
+.chapter-list li:not(.read) > a > span:first-child::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 0.6rem 0.12em 0; vertical-align: middle; background: var(--bookmark); border-radius: 50%; }
 .chapter-list a:hover span { color: var(--bookmark-dark); }
 .chapter-list small { color: var(--ink-soft); }
 /* Sits with the chapter name, not with the page count: it says something about the chapter itself. */
@@ -711,35 +885,59 @@ button.result-row { width: 100%; text-align: left; cursor: pointer; font: inheri
 .chapter-date::before { content: "· "; }
 .chapter-list a:hover span .chapter-date { color: var(--ink-soft); }
 .chapter-meta { display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.65rem; white-space: nowrap; }
-.read-marker { padding: 0.2rem 0.42rem; color: var(--ink-soft); background: var(--read-marker-bg); border-radius: 999px; font: 800 0.62rem/1 ui-monospace, Consolas, monospace; letter-spacing: 0.07em; text-transform: uppercase; }
+.read-marker { padding: 0.2rem 0.42rem; color: var(--ink-soft); background: var(--read-marker-bg); border-radius: 6px; font: 800 0.62rem/1 ui-monospace, Consolas, monospace; letter-spacing: 0.07em; text-transform: uppercase; }
 
-.downloads-page .shelf { margin-bottom: 3rem; }
-.download-icon-button { width: 42px; min-width: 42px; height: 42px; display: inline-grid; place-items: center; padding: 0; color: var(--ink-soft); background: var(--surface); border: 1px solid var(--line); border-radius: 50% 50% 14px 50%; box-shadow: 0 7px 18px rgba(32, 48, 78, 0.08); cursor: pointer; transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, transform 160ms ease; }
-.download-icon-button:hover:not(:disabled) { color: var(--aqua-ink); border-color: var(--aqua); background: var(--aqua-soft); transform: translateY(-1px); }
+/* The shelves keep their small heading but drop its hairline: the list under each is a bordered box of
+   its own, and a rule a centimetre above that box read as a second, empty one. */
+.downloads-page .shelf { margin-bottom: 2.25rem; }
+.downloads-page .shelf-heading { padding-bottom: 0; border-bottom: 0; margin-bottom: 0.7rem; }
+/* The empty shelf takes the list's place and its shape, so a shelf looks the same with or without
+   anything on it rather than collapsing into a loose sentence. */
+.downloads-page .state-panel.compact { min-height: 0; max-width: none; padding: 1.1rem 1.2rem; border: 1px dashed var(--line); border-radius: 12px; }
+.downloads-page .state-panel.compact p { margin: 0; font-size: 0.9rem; }
+.downloads-page .notice { border: 1px solid var(--line); border-left: 3px solid var(--aqua); border-radius: 10px; }
+.downloads-page .notice.error { border-left-color: var(--bookmark); }
+.download-icon-button { width: 38px; min-width: 38px; height: 38px; display: inline-grid; place-items: center; padding: 0; color: var(--ink-soft); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease; }
+.download-icon-button:hover:not(:disabled) { color: var(--ink); border-color: var(--ink-soft); }
 .download-icon-button:disabled { opacity: 0.45; cursor: default; }
-.download-icon-button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-.download-icon-button.active { color: var(--aqua-ink); background: var(--aqua-soft); border-color: var(--aqua); }
+.download-icon-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+/* Aqua only while the downloader runs: the one button that is a state as well as an action. */
+.download-icon-button.active, .download-icon-button.active:hover:not(:disabled) { color: var(--aqua-ink); background: var(--aqua-soft); border-color: var(--aqua); }
 .download-icon-button.danger:hover:not(:disabled) { color: var(--bookmark-dark); border-color: var(--bookmark); background: rgba(239, 91, 91, 0.08); }
-.download-icon-button.small { width: 34px; min-width: 34px; height: 34px; box-shadow: none; }
+/* Inside a row the buttons sit on the list's own surface, so they lose their fill and border until
+   the pointer reaches them: three bordered squares per row made the list a grid of boxes. */
+.download-icon-button.small { width: 34px; min-width: 34px; height: 34px; border-radius: 8px; background: transparent; border-color: transparent; }
 .download-icon-button.small svg { width: 16px; height: 16px; }
+.download-icon-button.small:not(.danger):hover:not(:disabled) { background: var(--paper); }
+/* The one small button outside a list sits on the page itself, where a bare glyph has no edge to aim
+   at, so it keeps the bordered square. */
+.shelf-heading .download-icon-button.small { background: var(--surface); border-color: var(--line); }
 /* The question a cleanup asks before it deletes anything, on both surfaces that offer one. */
 .cleanup-notice { display: flex; align-items: center; gap: 0.6rem; }
 .cleanup-notice span { flex: 1; min-width: 0; font-size: 0.9rem; }
 .cleanup-notice .button { flex: none; min-height: 34px; padding: 0.4rem 0.85rem; font-size: 0.85rem; }
+.downloads-page .cleanup-notice { flex-wrap: wrap; }
+.downloads-page .cleanup-notice .button { min-height: 38px; }
 /* A shelf heading is baseline-aligned copy; an action in it has to be pushed off the end of that. */
 .shelf-heading-action { margin-left: auto; }
-.download-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
-.download-row { display: flex; align-items: center; gap: 0.9rem; padding: 0.7rem 0.85rem 0.7rem 0.7rem; background: var(--surface); border: 1px solid var(--line); border-radius: 6px 6px 18px 6px; }
-.download-row.failed { border-color: var(--bookmark); }
-.download-row > img, .download-row > .cover-placeholder { flex: none; width: 42px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 3px 3px 9px 3px; }
+/* One bordered list per shelf, rows split by hairlines, rather than a stack of separate cards. */
+.download-list { list-style: none; margin: 0; padding: 0; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.download-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0.6rem 0.6rem 0.85rem; }
+.download-row + .download-row { border-top: 1px solid var(--line); }
+/* A failed row used to be the one card with a red border. With no card left to colour it carries a
+   bar down its leading edge instead, a red progress line, and its state in red as before — three
+   cues, so it still reads as failed in a palette where one of them is faint. */
+.download-row.failed { box-shadow: inset 3px 0 0 var(--bookmark); }
+.download-row.failed .download-progress i { background: var(--bookmark); }
+.download-row > img, .download-row > .cover-placeholder { flex: none; width: 36px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; }
 .download-copy { flex: 1; min-width: 0; }
 .download-copy a { color: inherit; text-decoration: none; }
 .download-copy a:hover strong { color: var(--bookmark-dark); }
-.download-copy strong { display: block; overflow: hidden; font-size: 0.92rem; text-overflow: ellipsis; white-space: nowrap; }
+.download-copy strong { display: block; overflow: hidden; font-size: 0.9rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .download-copy small { display: block; margin-top: 0.2rem; overflow: hidden; color: var(--ink-soft); font-size: 0.75rem; text-overflow: ellipsis; white-space: nowrap; }
-.download-progress { height: 4px; margin-top: 0.5rem; overflow: hidden; background: var(--line); border-radius: 999px; }
+.download-progress { height: 3px; margin-top: 0.45rem; overflow: hidden; background: var(--line); border-radius: 999px; }
 .download-progress i { display: block; height: 100%; background: var(--aqua); transition: width 240ms ease; }
-.download-state { flex: none; min-width: 4.5rem; text-align: right; color: var(--ink-soft); font: 700 0.72rem/1 ui-monospace, Consolas, monospace; }
+.download-state { flex: none; min-width: 4.5rem; margin-right: 0.25rem; text-align: right; color: var(--ink-soft); font-size: 0.76rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .download-row.failed .download-state { color: var(--bookmark-dark); }
 
 .reader-active { min-height: 100vh; background: #242629; }
@@ -1100,19 +1298,23 @@ button.result-row { width: 100%; text-align: left; cursor: pointer; font: inheri
 .reader-panel-reveal:hover { background: #34373b; }
 
 @media (max-width: 720px) {
-  .app-header { min-height: 82px; padding: 0.2rem 4vw; gap: 0.65rem; align-items: center; }
-  .brand { align-self: center; }
-  .brand-mark { width: 80px; height: 78px; }
-  .topnav { position: static; gap: 0; padding: 0.22rem; border-radius: 12px; transform: none; }
-  .topnav a { padding: 0.5rem 0.38rem; border-radius: 8px; font-size: 0.73rem; }
-  .content { width: 92vw; padding-top: 2.5rem; }
-  .page-heading { align-items: flex-start; flex-direction: column; gap: 1rem; }
-  .discover-header { align-items: flex-end; margin-bottom: 1.5rem; }
-  .sources-header { align-items: flex-end; margin-bottom: 1.5rem; }
-  .discover-console { gap: 0.55rem; padding: 0.65rem 0.6rem 0.65rem 0.8rem; }
+  .app-header { padding: 0 16px; gap: 0.6rem; }
+  .brand-mark { width: 44px; height: 38px; }
+  .topnav { gap: 0.1rem; }
+  .topnav a { padding: 0.45rem 0.55rem; font-size: 0.8rem; }
+  .content { width: calc(100% - 32px); padding-top: 1.5rem; }
+  .page-heading { margin-bottom: 1.25rem; }
+  /* Downloads' buttons grow to a thumb's size, the small ones in the rows included; the glyph stays. */
+  .download-icon-button, .download-icon-button.small { width: 40px; min-width: 40px; height: 40px; }
+  .downloads-page .cleanup-notice .button { min-height: 40px; }
+  .download-row { gap: 0.6rem; padding-left: 0.7rem; }
+  .discover-header { align-items: flex-end; margin-bottom: 1rem; }
+  .sources-header { align-items: flex-end; margin-bottom: 1rem; }
+  .discover-console { gap: 0.55rem; padding: 0.55rem 0.55rem 0.55rem 0.6rem; }
   .discover-source { grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 0.55rem; }
   .discover-source-mark { width: 40px; height: 40px; }
-  .discover-icon-button { width: 40px; min-width: 40px; height: 40px; }
+  /* The shelf headings' small buttons grow to a thumb's size; the glyph inside stays small. */
+  .discover-icon-button.small { width: 40px; min-width: 40px; height: 40px; }
   .discover-modes { gap: 0.2rem; padding: 0.2rem; }
   .discover-modes button { width: 34px; height: 34px; }
   .discover-source-picker { grid-template-columns: 1fr; gap: 0.6rem; }
@@ -1120,60 +1322,72 @@ button.result-row { width: 100%; text-align: left; cursor: pointer; font: inheri
   .library-filter-options { justify-content: flex-start; }
   .library-filter-options legend { text-align: left; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .search-box { border-radius: 10px; flex-direction: column; }
-  .search-box input { min-height: 44px; }
   .catalogue-callout { align-items: flex-start; flex-direction: column; }
   .source-toolbar { grid-template-columns: 1fr; align-items: stretch; }
   .sources-page .source-toolbar { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   .source-toolbar .source-select select { width: 100%; }
-  .reading-source-card { grid-template-columns: 46px minmax(0, 1fr); padding-right: 0.85rem; }
-  .reading-source-icon { width: 46px; height: 46px; }
+  .reading-source-card { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 0.75rem; padding: 0.75rem 0.75rem 0.75rem 0.85rem; }
+  .reading-source-icon { width: 40px; height: 40px; }
   .reading-source-copy small { display: none; }
-  .source-change-button { grid-column: 2; justify-self: start; min-height: 36px; padding: 0.45rem 0.75rem; }
+  /* The errors still show on a phone even though the explanation line does not: hiding them would
+     leave a failed save with no word about it. */
+  .reading-source-copy small.inline-error { display: block; }
+  .button.source-change-button { min-height: 40px; padding: 0 0.75rem; }
   .anilist-modal-backdrop, .duplicate-modal-backdrop { padding: 1rem; place-items: end center; }
-  .anilist-modal, .duplicate-modal { width: 100%; max-height: 90vh; border-radius: 14px 14px 24px 14px; }
+  .anilist-modal, .duplicate-modal { width: 100%; max-height: 90vh; border-radius: 12px; }
   /* The action row is the whole point of this dialog, so the buttons get the width rather than the
      "open it instead" link they would otherwise be squeezed against. */
   .duplicate-list li { grid-template-columns: 46px minmax(0, 1fr); }
   .duplicate-list .button { grid-column: 2; justify-self: start; }
   .duplicate-actions .button { flex: 1; }
-  .anilist-modal-header { grid-template-columns: 46px minmax(0, 1fr) 38px; padding: 1rem; }
-  .anilist-modal-mark { width: 46px; height: 46px; }
+  .anilist-modal-header { grid-template-columns: 40px minmax(0, 1fr) 40px; padding: 1rem; }
+  .anilist-modal-mark { width: 40px; height: 40px; }
   .anilist-modal-header p { display: none; }
-  .anilist-modal-close { width: 38px; height: 38px; }
+  .anilist-modal-close { width: 40px; height: 40px; }
   .anilist-picker { padding: 1rem; }
   .anilist-search { grid-template-columns: 1fr; }
   .anilist-match-grid { grid-template-columns: 1fr; }
-  .extension-row { grid-template-columns: 42px minmax(0, 1fr); }
-  .extension-row img { width: 42px; height: 42px; }
+  .extension-row { grid-template-columns: 40px minmax(0, 1fr); }
   .extension-actions { grid-column: 2; }
-  .sources-page .extension-row { grid-template-columns: 42px minmax(0, 1fr) auto; gap: 0.65rem; }
+  .sources-page .extension-row { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 0.65rem; padding-left: 0.75rem; }
+  .sources-page .catalogue-results .extension-row { padding-left: 0; }
   .sources-page .extension-actions { grid-column: auto; gap: 0.35rem; }
-  .sources-page .source-icon-button { width: 40px; min-width: 40px; height: 40px; }
-  .result-row { grid-template-columns: 64px minmax(0, 1fr); }
-  .result-row img { width: 64px; }
+  .result-row { grid-template-columns: 52px minmax(0, 1fr); gap: 0.8rem; }
+  .result-row img, .result-row > .cover-placeholder { width: 52px; }
   .result-row > .button { grid-column: 2; justify-self: start; }
   .source-search-progress > div:first-child { align-items: flex-start; flex-direction: column; gap: 0.3rem; }
-  .settings-card { grid-template-columns: 1fr; gap: 1rem; }
+  .settings-card { grid-template-columns: 1fr; gap: 1rem; padding: 1rem 1.1rem; }
   .connection-action { justify-content: flex-start; flex-wrap: wrap; }
+  /* Every square in Settings grows to a thumb's size, the ones inside list rows included. */
+  .settings-icon-button, .category-rows .settings-icon-button, .auto-backup-list .settings-icon-button,
+  .auto-backup-schedule .settings-icon-button, .account-rail-signout { width: 40px; min-width: 40px; height: 40px; }
+  .restore-confirm-actions button, .settings-text-button { min-height: 40px; }
   /* The actions drop under the account rather than squeezing the name off the banner. Matched on
      `.anilist-pane .anilist-banner` because that is the specificity the pane's own rule carries; on
      `.anilist-banner` alone this loses and the three-column grid survives into the phone layout. */
-  .anilist-pane .anilist-banner { grid-template-columns: auto minmax(0, 1fr); gap: 1rem; padding: 1.1rem 1.15rem; }
-  .tracker-avatar { width: 62px; height: 62px; }
+  .anilist-pane .anilist-banner { grid-template-columns: auto minmax(0, 1fr); gap: 1rem; padding: 1rem 1.1rem; }
+  .tracker-avatar { width: 52px; height: 52px; }
   .anilist-banner-actions { grid-column: 2; justify-content: flex-start; }
   .theme-options, .language-options { justify-content: flex-start; }
-  .manga-hero { grid-template-columns: 110px minmax(0, 1fr); gap: 1.2rem; align-items: start; }
-  .manga-hero h1 { font-size: 2rem; }
-  .manga-hero .summary { grid-column: 1 / -1; }
+  /* The hero stacks: the cover on top at a fixed width, then the title and the rest at the full width
+     of the screen. Side by side, the column beside a phone-sized cover left the description about
+     twenty characters to a line. */
+  .manga-hero { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; margin-bottom: 2rem; }
+  .manga-hero > img, .manga-hero > .cover-placeholder { width: 140px; }
+  .manga-hero h1 { font-size: 1.6rem; }
+  .manga-hero .summary { margin-top: 1.25rem; }
+  .genre-chip { min-height: 40px; }
   .section-heading { align-items: flex-start; flex-direction: column; }
   .chapter-controls { width: 100%; }
   .source-select.compact-select { flex: 1; }
   .source-select.compact-select select { width: 100%; min-width: 0; }
   .continue-card { grid-template-columns: 1fr; }
   .continue-card .continue-button { justify-self: stretch; }
+  .chapter-list li { padding-left: 0.85rem; padding-right: 0.35rem; }
   .chapter-list a { align-items: flex-start; }
   .chapter-meta { align-items: flex-end; flex-direction: column; gap: 0.35rem; }
+  /* The row's two buttons and the pencil beside the note grow to a thumb's size here. */
+  .chapter-download-button, .chapter-bookmark-button, .detail-icon-button { width: 40px; height: 40px; }
   .torrent-row { grid-template-columns: minmax(0, 1fr) auto; }
   .torrent-row > .button { grid-column: 1 / -1; justify-self: start; }
   .reader-shell { --reader-panel-width: min(330px, 90vw); }
@@ -1200,18 +1414,37 @@ button.result-row { width: 100%; text-align: left; cursor: pointer; font: inheri
   .strip-reader { width: 100%; }
 }
 
+/* A phone has no room for the brand and five sections on one line, in Portuguese least of all, so the
+   sections take a row of their own under the brand. Cells sized to their words rather than equal, since
+   "Transferências" is twice "Fontes"; wrapping is the fallback, never a sideways scroll that hides some. */
 @media (max-width: 520px) {
-  .app-header { padding-top: 0.35rem; padding-bottom: 0.45rem; flex-wrap: wrap; justify-content: center; }
-  .brand { width: 100%; justify-content: center; }
-  .brand-mark { width: 92px; height: 78px; }
-  .topnav { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .topnav a { padding-inline: 0.2rem; text-align: center; }
+  .app-header { height: auto; padding: 0.35rem 12px 0.4rem; flex-wrap: wrap; row-gap: 0.15rem; }
+  .brand-mark { width: 40px; height: 34px; }
+  .topnav { width: 100%; flex-wrap: wrap; gap: 0; }
+  .topnav a { flex: 1 1 auto; min-height: 40px; display: grid; place-items: center; padding: 0.35rem 0.25rem; font-size: 0.72rem; }
+  /* A download row with a state line beside its buttons has no room left for the title on a phone,
+     so the title takes the first line and the state and buttons a second one, indented under it. */
+  .download-row:has(.download-state) { flex-wrap: wrap; row-gap: 0.35rem; }
+  .download-row:has(.download-state) .download-copy { flex: 1 1 calc(100% - 36px - 0.6rem); }
+  .download-row:has(.download-state) .download-state { flex: 1 1 auto; margin-left: calc(36px + 0.6rem); text-align: left; }
+  /* Six theme swatches in two even rows of three, rather than four and a straggler. */
+  .theme-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .theme-option { width: auto; }
+  /* A category's name takes its own line and the count and controls the line under it, so four
+     buttons never squeeze the name down to its first letters. */
+  .category-rows li { flex-wrap: wrap; justify-content: flex-end; }
+  .category-rows li strong, .category-rows li .category-rename, .category-rows li .category-question { flex-basis: 100%; }
+  .category-rows li .category-count { margin-right: auto; text-align: left; }
+  /* The default row's explanation shares the second line with its count instead of pushing it to a
+     third. */
+  .category-rows li.category-default small { flex: 1 1 0; }
+  /* The cleanup question gets the full width and its two answers the line under it. */
+  .downloads-page .cleanup-notice { justify-content: flex-end; }
+  .downloads-page .cleanup-notice span { flex-basis: 100%; }
 }
 
 @media (max-width: 360px) {
-  .app-header { gap: 0.3rem; }
-  .brand-mark { width: 62px; height: 64px; }
-  .topnav a { padding-inline: 0.15rem; font-size: 0.68rem; }
+  .topnav a { font-size: 0.66rem; }
 }
 
 /* Settings — the rail-and-pane layout. One section shows at a time, the account sits in the rail as
@@ -1226,8 +1459,10 @@ button.result-row { width: 100%; text-align: left; cursor: pointer; font: inheri
 
 .settings-page.settings-shell {
   display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
-  gap: 0;
+  grid-template-columns: 220px minmax(0, 1fr);
+  /* A gap rather than a rule between the two: the pane's cards carry their own borders now, and a
+     full-height divider beside them was one more line saying the same thing. */
+  gap: 32px;
   /* start, not stretch: the rail is as tall as its own contents, so the account chip sits under the
      section list instead of being pushed to the floor of whichever pane is showing. */
   align-items: start;
@@ -1238,30 +1473,29 @@ button.result-row { width: 100%; text-align: left; cursor: pointer; font: inheri
 .settings-pane {
   display: flex;
   flex-direction: column;
-  gap: 26px;
+  gap: 14px;
   min-width: 0;
-  padding: 36px 0 48px 38px;
-  /* The divider belongs to the pane, so it runs the full height of the page's content even though the
-     rail beside it is short. */
-  border-left: 1px solid var(--line);
+  padding: 0 0 48px;
 }
+
+.settings-pane-header { margin-bottom: 4px; }
 
 .settings-pane-header .eyebrow {
   display: block;
-  margin-bottom: 9px;
-  color: var(--aqua);
-  font: 700 0.68rem/1.2 ui-monospace, Consolas, monospace;
-  letter-spacing: 0.12em;
+  margin-bottom: 6px;
+  color: var(--ink-soft);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .settings-pane-header h1 {
   margin: 0;
-  font-family: Bahnschrift, "Arial Narrow", sans-serif;
-  font-stretch: condensed;
-  letter-spacing: -0.035em;
-  font-size: 2.4rem;
-  line-height: 0.96;
+  font-size: clamp(1.5rem, 2.6vw, 1.9rem);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
 }
 
 /* Rail ----------------------------------------------------------------------------------------- */
@@ -1270,70 +1504,80 @@ button.result-row { width: 100%; text-align: left; cursor: pointer; font: inheri
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 36px 14px 20px 0;
+  padding: 0 0 20px;
   /* Sticky, so a long pane — the backup list runs to a couple of thousand pixels — scrolls past the
-     rail rather than dragging it out of reach. */
+     rail rather than dragging it out of reach. It stops below the 60px header, which is sticky too
+     and would otherwise slide over the top of the list. */
   position: sticky;
-  top: 24px;
+  top: 76px;
   align-self: start;
 }
 
 .settings-rail-label {
-  padding: 0 12px 12px;
+  padding: 0 12px 10px;
   color: var(--ink-soft);
-  font: 700 0.66rem/1 ui-monospace, Consolas, monospace;
-  letter-spacing: 0.14em;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .settings-rail-item {
-  padding: 11px 12px;
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 5px 5px 14px 5px;
+  border-radius: 8px;
   background: none;
   color: var(--ink-soft);
   font-weight: 600;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   line-height: 1.2;
   text-align: left;
   cursor: pointer;
+  transition: color 160ms ease, background 160ms ease;
 }
 
 .settings-rail-item:hover { background: var(--surface); color: var(--ink); }
 
+/* The same chosen state as the section links in the header — a filled row with a hairline ring — so
+   "where am I" reads one way across the app. The weight stays put, so the label does not shift. */
 .settings-rail-item.active {
-  background: var(--aqua-soft);
-  box-shadow: inset 3px 0 0 var(--aqua);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
   color: var(--ink);
-  font-weight: 700;
 }
 
 /* Identity chip in the rail -------------------------------------------------------------------- */
 
 /* A measured gap, not `margin-top: auto`: the chip belongs to the rail, and pinning it to the bottom
    of the viewport-tall column is what made it drift with the pane's height. */
-.account-rail { margin-top: 28px; }
+.account-rail { margin-top: 24px; }
 
 .account-rail-chip {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 11px;
+  gap: 10px;
   align-items: center;
-  padding: 12px;
+  padding: 10px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 6px 6px 16px 6px;
+  border-radius: 12px;
 }
 
 .account-rail-chip .account-monogram {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   background: var(--aqua);
   color: var(--on-aqua);
-  font: 800 1rem/1 Bahnschrift, "Arial Narrow", sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .account-rail-who { min-width: 0; }
@@ -1350,37 +1594,42 @@ button.result-row { width: 100%; text-align: left; cursor: pointer; font: inheri
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: 2px;
-  color: var(--aqua);
-  font: 700 0.62rem/1 ui-monospace, Consolas, monospace;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  margin-top: 3px;
+  color: var(--ink-soft);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1;
 }
 
-.account-rail-signout { width: 30px; height: 30px; border-radius: 8px; }
+.account-rail-signout { width: 32px; min-width: 32px; height: 32px; border-radius: 8px; }
 
 /* AniList pane --------------------------------------------------------------------------------- */
 
-.anilist-pane { display: flex; flex-direction: column; gap: 26px; }
+.anilist-pane { display: flex; flex-direction: column; gap: 14px; }
 
 /* The banner keeps its class so the existing avatar and status-dot rules still apply; only the
-   grid and the actions column change. */
+   grid and the actions column change. The pane's gap spaces the cards, so the banner's own bottom
+   margin goes. */
 .anilist-pane .anilist-banner {
   grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 20px;
+  gap: 18px;
   align-items: center;
-  padding: 20px 22px;
+  margin-bottom: 0;
+  padding: 18px 20px;
 }
 
 .anilist-pane .anilist-banner h2 {
   margin: 0;
-  font: 800 1.5rem/1.05 Bahnschrift, "Arial Narrow", sans-serif;
-  letter-spacing: -0.02em;
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
 }
 
 /* Two cards in one column have to be told apart before either is read, so each tracker gets its own
-   ground rather than its own hue alone: the wash runs from a different edge, the cut corner is on a
-   different side, and the accent bar swaps ends with it. Greyscale still separates them.
+   ground rather than its own hue alone: the wash runs from a different edge and the accent bar sits on
+   the matching end. Greyscale still separates them. (They used to cut opposite corners as well; the
+   plainer corners leave the bar and the wash to do it.)
 
    The tint is an rgb triple rather than a colour so the same value can be laid over `--surface` at
    whatever strength a palette needs — `--tracker-wash` is a token like the rest, declared once per
@@ -1390,7 +1639,6 @@ button.result-row { width: 100%; text-align: left; cursor: pointer; font: inheri
   background:
     linear-gradient(105deg, rgba(var(--tracker-tint), var(--tracker-wash)), transparent 52%),
     var(--surface);
-  border-radius: 9px 9px 26px 9px;
 }
 .anilist-pane .anilist-banner.tracker-anilist::before {
   inset: 0 auto 0 0;
@@ -1402,7 +1650,6 @@ button.result-row { width: 100%; text-align: left; cursor: pointer; font: inheri
   background:
     linear-gradient(255deg, rgba(var(--tracker-tint), var(--tracker-wash)), transparent 52%),
     var(--surface);
-  border-radius: 26px 9px 9px 9px;
 }
 .anilist-pane .anilist-banner.tracker-myanimelist::before {
   inset: 0 0 0 auto;
@@ -1414,71 +1661,80 @@ button.result-row { width: 100%; text-align: left; cursor: pointer; font: inheri
 .anilist-banner.tracker-anilist .anilist-banner-status,
 .anilist-banner.tracker-myanimelist .anilist-banner-status { color: var(--ink-soft); }
 
-.anilist-banner-note { color: var(--ink-soft); font: 700 0.74rem/1.2 ui-monospace, Consolas, monospace; }
+.anilist-banner-note { color: var(--ink-soft); font-size: 0.78rem; font-weight: 600; line-height: 1.2; }
 
-.anilist-banner-actions { display: flex; align-items: center; gap: 10px; }
+.anilist-banner-actions { display: flex; align-items: center; gap: 8px; }
 
-/* Import is the one slow, whole-library action on this pane, so it carries its word. */
+/* Import is the one slow, whole-library action on this pane, so it carries its word. It and Connect
+   are the pane's primary actions, so they take the same fill and ink as \`.button.primary\`. */
 .settings-text-button {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 11px 16px;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px;
   border: 0;
-  border-radius: 6px 6px 16px 6px;
-  background: var(--aqua);
-  color: var(--on-aqua);
-  font-weight: 700;
+  border-radius: 10px;
+  background: var(--bookmark);
+  color: #ffffff;
+  font-weight: 600;
   font-size: 0.88rem;
   line-height: 1;
   cursor: pointer;
+  transition: background-color 160ms ease;
 }
 
-.settings-text-button:hover { filter: brightness(1.08); }
+.settings-text-button:hover:not(:disabled) { background: var(--bookmark-dark); }
 .settings-text-button:disabled { opacity: 0.6; cursor: default; }
 .settings-text-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
 .anilist-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 
 .anilist-stats > div {
-  padding: 18px 20px;
+  padding: 16px 18px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 6px 6px 18px 6px;
+  border-radius: 12px;
 }
 
 .anilist-stats strong {
   display: block;
-  font: 800 2rem/1 Bahnschrift, "Arial Narrow", sans-serif;
-  letter-spacing: -0.03em;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .anilist-stats small {
   display: block;
   margin-top: 8px;
   color: var(--ink-soft);
-  font: 700 0.7rem/1 ui-monospace, Consolas, monospace;
-  letter-spacing: 0.1em;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 /* Shelf split ---------------------------------------------------------------------------------- */
 
-.anilist-split-heading { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.anilist-split { margin-top: 10px; }
+
+.anilist-split-heading { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 
 .anilist-split-heading h2 {
   margin: 0;
-  font-family: Bahnschrift, "Arial Narrow", sans-serif;
-  font-stretch: condensed;
-  letter-spacing: -0.035em;
-  font-size: 1.3rem;
-  line-height: 1;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
 }
 
 .anilist-split-bar {
   display: flex;
-  height: 12px;
-  margin-top: 18px;
+  height: 8px;
+  margin-top: 16px;
   background: var(--surface);
   border-radius: 999px;
   overflow: hidden;
@@ -1492,9 +1748,12 @@ button.result-row { width: 100%; text-align: left; cursor: pointer; font: inheri
   display: flex;
   flex-wrap: wrap;
   gap: 8px 22px;
-  margin-top: 14px;
+  margin-top: 12px;
   color: var(--ink-soft);
-  font: 700 0.75rem/1.2 ui-monospace, Consolas, monospace;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 
 .anilist-split-legend span { display: inline-flex; align-items: center; gap: 8px; }
@@ -1511,59 +1770,72 @@ button.result-row { width: 100%; text-align: left; cursor: pointer; font: inheri
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 1.2rem;
+  gap: 10px;
+  margin-top: 0.2rem;
 }
 
+/* The tiles sit inside the card, so they take the page colour rather than a second layer of the
+   card's own surface. */
 .library-stats > div {
-  padding: 18px 20px;
-  background: var(--surface);
+  padding: 14px 16px;
+  background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 6px 6px 18px 6px;
+  border-radius: 10px;
 }
 
 .library-stats strong {
   display: block;
-  font: 800 1.85rem/1 Bahnschrift, "Arial Narrow", sans-serif;
-  letter-spacing: -0.03em;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .library-stats small {
   display: block;
   margin-top: 8px;
   color: var(--ink-soft);
-  font: 700 0.7rem/1.3 ui-monospace, Consolas, monospace;
-  letter-spacing: 0.1em;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .library-stats-note {
   grid-column: 1 / -1;
-  margin: 1rem 0 0;
+  margin: 0;
   color: var(--ink-soft);
   font-size: 0.86rem;
   line-height: 1.55;
 }
 
 /* Narrow ---------------------------------------------------------------------------------------
-   Under 820px the rail lays out as a scrolling row of sections and the chip goes back to the top,
-   because a 230px column beside content is not a layout a phone has room for. */
+   Under 820px the rail lays out as a wrapping row of sections above the pane and the chip goes back to
+   the top, because a 220px column beside content is not a layout a phone has room for. Wrapping, not
+   a sideways scroll, so no section hides off the edge. The rail stops being sticky here too: stacked
+   above the pane, a sticky rail would ride down over the cards as they scroll. */
 
 @media (max-width: 820px) {
-  .settings-page.settings-shell { grid-template-columns: minmax(0, 1fr); }
+  .settings-page.settings-shell { grid-template-columns: minmax(0, 1fr); gap: 0; }
 
   .settings-rail {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    padding: 20px 0 0;
-    border-right: 0;
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0 0 16px;
     border-bottom: 1px solid var(--line);
   }
 
   .settings-rail-label { display: none; }
-  .settings-pane { border-left: 0; }
-  .account-rail { order: -1; margin: 0 0 18px; padding: 0; }
-  .settings-pane { padding: 26px 0 40px; }
+  /* Laid out as pills every one of them needs an edge, so the chosen one is told apart by its fill and a
+     stronger ring instead. */
+  .settings-rail-item { flex: 1 1 auto; justify-content: center; box-shadow: inset 0 0 0 1px var(--line); }
+  .settings-rail-item.active { box-shadow: inset 0 0 0 1px var(--ink-soft); }
+  .account-rail { order: -1; flex-basis: 100%; margin: 0 0 10px; padding: 0; }
+  .settings-pane { padding: 20px 0 40px; }
   .anilist-stats { grid-template-columns: minmax(0, 1fr); }
   .library-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -1577,25 +1849,24 @@ button.result-row { width: 100%; text-align: left; cursor: pointer; font: inheri
 
 /* A column, not a scrolling block: the search field and the footer count stay put and only the list
    of results moves, so the filters you are working with never scroll off the top. */
-.catalogue-modal { width: min(720px, 100%); max-height: 88vh; display: flex; flex-direction: column; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px 8px 26px 8px; box-shadow: 0 30px 90px rgba(0, 0, 0, 0.4); overflow: hidden; }
+.catalogue-modal { width: min(720px, 100%); max-height: 88vh; display: flex; flex-direction: column; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 30px 90px rgba(0, 0, 0, 0.4); overflow: hidden; }
 .catalogue-modal-header { display: grid; grid-template-columns: minmax(0, 1fr) 42px; align-items: center; gap: 1rem; padding: 1.35rem 1.4rem 0.9rem; }
 .catalogue-modal-header h2 { margin: 0; }
 .catalogue-modal .source-toolbar { grid-template-columns: minmax(0, 1fr) auto auto; margin: 0; padding: 0 1.4rem 1rem; }
 .catalogue-modal .catalogue-callout { margin: 0 1.4rem 1.4rem; }
-.catalogue-results { padding: 0 1.4rem 0.4rem; overflow-y: auto; }
-.catalogue-modal-foot { padding: 0.9rem 1.4rem 1.3rem; color: var(--ink-soft); font: 700 0.72rem/1.6 ui-monospace, Consolas, monospace; }
+/* The dialog is already the box, so the results inside it are the same hairline-split list without a
+   second border around it: rules above and below mark off the part that scrolls from the search
+   field and the footer that stay put. */
+.catalogue-results, .catalogue-results.extension-list { padding: 0 1.4rem; overflow-y: auto; background: none; border: 0; border-block: 1px solid var(--line); border-radius: 0; }
+.catalogue-results .extension-row { padding-inline: 0; }
+.catalogue-modal-foot { padding: 0.8rem 1.4rem 1.1rem; color: var(--ink-soft); font-size: 0.78rem; line-height: 1.6; }
 .catalogue-modal-foot p { margin: 0; }
 .catalogue-modal-foot a { color: inherit; }
 
 /* Where the install button was, once the extension is installed: same footprint, so the row does not
    reflow under the pointer the moment you click it. */
-.extension-installed-mark { width: 42px; min-width: 42px; height: 42px; display: inline-grid; place-items: center; color: var(--aqua-ink); background: var(--aqua-soft); border: 1px solid var(--aqua); border-radius: 50% 50% 14px 50%; }
+.extension-installed-mark { width: 40px; min-width: 40px; height: 40px; display: inline-grid; place-items: center; color: var(--aqua-ink); background: var(--aqua-soft); border: 1px solid var(--aqua); border-radius: 10px; }
 .extension-installed-mark svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-/* Under 720px `.search-box` becomes a column so Discover's submit button can have a row of its own.
-   The source search boxes have no button — only the field and a decorative mark — so a column just
-   makes them twice as tall as they need to be. */
-.source-search-box { flex-direction: row; }
 
 /* The empty tab is itself the invitation: the sentence and the button that answers it, side by side
    on one line, rather than the tall left-aligned column `.state-panel` lays out by default. */
@@ -1604,11 +1875,11 @@ button.result-row { width: 100%; text-align: left; cursor: pointer; font: inheri
 
 @media (max-width: 720px) {
   .catalogue-modal-backdrop { padding: 1rem; place-items: end center; }
-  .catalogue-modal { width: 100%; max-height: 90vh; border-radius: 14px 14px 24px 14px; }
+  .catalogue-modal { width: 100%; max-height: 90vh; border-radius: 12px; }
   .catalogue-modal-header { padding: 1rem 1rem 0.8rem; }
   .catalogue-modal .source-toolbar { padding: 0 1rem 0.8rem; }
   .catalogue-modal .catalogue-callout { margin: 0 1rem 1rem; }
-  .catalogue-results { padding: 0 1rem 0.4rem; }
+  .catalogue-results, .catalogue-results.extension-list { padding: 0 1rem; }
   .catalogue-modal-foot { padding: 0.8rem 1rem 1.1rem; }
   .sources-empty { flex-direction: column; align-items: flex-start; gap: 1rem; }
 }

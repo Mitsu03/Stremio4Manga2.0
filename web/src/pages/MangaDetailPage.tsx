@@ -1670,7 +1670,6 @@ export default function MangaDetailPage() {
               </button>
             </div>
           )}
-          {manga.description && <p className="summary">{htmlToPlainText(manga.description)}</p>}
           {/* Nothing at all when the source reports no tags: plenty report none, and an empty row
               of chips reads as something that failed to load. */}
           {genres.length > 0 && (
@@ -1749,6 +1748,10 @@ export default function MangaDetailPage() {
             })}
             {libraryResult.error && <span className="inline-error">{friendlyError(libraryResult.error)}</span>}
           </div>
+          {/* The source's description comes last, after the things to do with the title: it is the
+              longest block in the hero and the one most often skipped, so it no longer pushes the
+              chips and the actions down out of the first screen. */}
+          {manga.description && <p className="summary">{htmlToPlainText(manga.description)}</p>}
         </div>
       </section>
 
