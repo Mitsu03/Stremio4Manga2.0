@@ -857,16 +857,18 @@ function ContinueReadingShelf({ libraryByBound, libraryByRemote, libraryByTitle,
               ? Math.min(0.97, (read + pagesRead) / totalChapters)
               : pagesRead
 
-          // The cover carries the title and the bar; chapter name and page count would crowd it, so
-          // they move to the link's tooltip rather than being dropped.
+          // The card shows where the reader stands in one line under the title; the series-wide
+          // count joins it only in the link's tooltip, since the bar already draws that figure and a
+          // second line of numbers would crowd a card this short.
           const overall = total.label === '?' ? '' : t(' · chapter {read} of {total}', { read, total: total.label })
-          const hint = (inPlace && chapter.pageCount > 0
+          const chapterLine = inPlace && chapter.pageCount > 0
             ? t('{chapter} · page {page} of {pages}', { chapter: chapter.name, page: chapter.lastPageRead + 1, pages: chapter.pageCount })
             : resume
               ? t('Next up: {chapter}', { chapter: resume.name })
               : caughtUp
                 ? t('Nothing left to read')
-                : t('Nothing unread on this source')) + overall
+                : t('Nothing unread on this source')
+          const hint = chapterLine + overall
           // The hide chip is a sibling of the link, never a child: a click on it cannot reach the
           // link and a click meant for the link cannot reach it, without either invalid markup or a
           // stopPropagation that would only paper over the overlap.
@@ -876,9 +878,9 @@ function ContinueReadingShelf({ libraryByBound, libraryByRemote, libraryByTitle,
                 {chapter.manga.thumbnailUrl
                   ? <img src={chapter.manga.thumbnailUrl} alt="" loading="lazy" />
                   : <div className="cover-placeholder" />}
-                {/* The shelf covers' unread badge, on the left because the hide chip owns the right
-                    corner here. Suppressed once caught up: the bar already says so in colour, and a
-                    stale count beside a full bar reads as a contradiction. */}
+                {/* The shelf covers' unread badge, pinned to the thumbnail's corner because the hide
+                    chip owns the card's right edge. Suppressed once caught up: the bar already says
+                    so in colour, and a stale count beside a full bar reads as a contradiction. */}
                 {!caughtUp && unread !== null && unread > 0 && (
                   <span
                     className="unread-chip recent-unread"
@@ -888,6 +890,7 @@ function ContinueReadingShelf({ libraryByBound, libraryByRemote, libraryByTitle,
                 )}
                 <div className="recent-copy">
                   <strong>{chapter.manga.title}</strong>
+                  <small>{chapterLine}</small>
                   <div className={`recent-progress${caughtUp ? ' caught-up' : ''}`} aria-hidden="true">
                     <i style={{ width: `${fraction * 100}%` }} />
                   </div>
@@ -1812,11 +1815,17 @@ export default function LibraryPage() {
     <div className="library-page">
       <header className="library-header">
         <div className="library-titlebar">
-          <div><span className="eyebrow">{t('Tracked library')}</span><h1>{t('Your shelves')}</h1></div>
+          {/* The count sits with the heading it measures rather than in the toolbar: it is a fact
+              about the shelves, and it already switches to "shown / total" the moment the search or
+              a filter hides anything, which is the only readout those controls need. */}
+          <div className="library-heading">
+            <span className="eyebrow">{t('Tracked library')}</span>
+            <h1>{t('Your shelves')}</h1>
+            <span className="library-count">{visibleCount === manga.length ? t('{count} titles', { count: manga.length }) : `${visibleCount} / ${manga.length}`}</span>
+          </div>
           <div className="library-toolbar">
             {/* The one control here that is not a glyph, because there is nothing for a glyph to
-                stand in for: the field's content *is* the message. Its readout is the count beside
-                it, which already switches to "shown / total" the moment anything is hidden. */}
+                stand in for: the field's content *is* the message. */}
             <div className="library-search">
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="11" cy="11" r="6.5" />
@@ -1843,7 +1852,6 @@ export default function LibraryPage() {
                 </button>
               )}
             </div>
-            <span className="library-count">{visibleCount === manga.length ? t('{count} titles', { count: manga.length }) : `${visibleCount} / ${manga.length}`}</span>
             {/* The trigger is icon-only like its neighbours, but the orders themselves are named:
                 four of them cannot be four presses of one button, and a list of real choices reads
                 as words. The menu deliberately stays open after a choice — the second press on the

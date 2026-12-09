@@ -133,6 +133,41 @@
   --tracker-wash: 0.20;
 }
 
+/* Black — true black for OLED screens and night use, and the default. Grey steps instead of blue-grey,
+   so the covers carry the colour. --bookmark and --reader-strip keep the dark palette's values: the
+   reader reads them, and the reader is meant to look the same whichever desk the app is wearing. */
+:root[data-theme="black"] {
+  --ink: #f2f2f2;
+  --ink-soft: #9e9e9e;
+  --paper: #000000;
+  --surface: #0f0f0f;
+  --line: #242424;
+  --bookmark: #ff6971;
+  --bookmark-dark: #ff858b;
+  --aqua: #52cbc6;
+  --aqua-soft: #0f2928;
+  --aqua-ink: #87ddd9;
+  --caught-up: #6fdd88;
+  --brand-bg: #161616;
+  --header-bg: rgba(0, 0, 0, 0.86);
+  --cover-bg: #141414;
+  --cover-start: #1c1c1c;
+  --cover-end: #0a0a0a;
+  --chip-bg: rgba(0, 0, 0, 0.82);
+  --continue-bg: #111111;
+  --continue-text: #f5f5f5;
+  --continue-muted: #a8a8a8;
+  --continue-ring: rgba(255, 255, 255, 0.06);
+  --read-wash: rgba(255, 255, 255, 0.035);
+  --read-marker-bg: #1c1c1c;
+  --reader-strip: #070b12;
+  --error: #ff9da7;
+  --status-ring: #1a1a1a;
+  --shadow: 0 20px 55px rgba(0, 0, 0, 0.6);
+  --on-aqua: #000000;
+  --tracker-wash: 0.34;
+}
+
 * { box-sizing: border-box; }
 html { min-width: 320px; background: var(--paper); }
 body { margin: 0; min-width: 320px; min-height: 100vh; color: var(--ink); background: var(--paper); transition: color 180ms ease, background-color 180ms ease; }

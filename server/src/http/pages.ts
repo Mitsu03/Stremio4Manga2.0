@@ -59,6 +59,12 @@ const STYLE = `
   --shadow: 0 20px 55px rgba(0, 0, 0, 0.4); --on-aqua: #16161e;
   color-scheme: dark;
 }
+:root[data-theme="black"] {
+  --ink: #f2f2f2; --ink-soft: #9e9e9e; --paper: #000000; --surface: #0f0f0f;
+  --line: #242424; --aqua: #52cbc6; --aqua-ink: #87ddd9; --error: #ff9da7;
+  --shadow: 0 20px 55px rgba(0, 0, 0, 0.6); --on-aqua: #000000;
+  color-scheme: dark;
+}
 :root[data-theme="sepia"] {
   --ink: #3b2f24; --ink-soft: #7a6a58; --paper: #f4ecdd; --surface: #fdf6e8;
   --line: #e0d3bd; --aqua: #2f8f86; --aqua-ink: #1d6259; --error: #9a3427;
@@ -99,12 +105,12 @@ button:disabled { opacity: 0.6; cursor: progress; }
 // palettes is the same one `web/src/utils/theme.ts` validates against, and a name
 // that is not on it resolves the way "system" does rather than being stamped on
 // the document — which is also what happens to a value written by a newer build.
-const PALETTES = ['light', 'dark', 'tokyo-night', 'sepia'];
+const PALETTES = ['black', 'light', 'dark', 'tokyo-night', 'sepia'];
 const BOOTSTRAP = `
 (function () {
   try {
     var palettes = ${JSON.stringify(PALETTES)};
-    var pref = localStorage.getItem('stremio4manga:theme') || 'system';
+    var pref = localStorage.getItem('stremio4manga:theme') || 'black';
     var dark = matchMedia('(prefers-color-scheme: dark)').matches;
     document.documentElement.dataset.theme =
       palettes.indexOf(pref) === -1 ? (dark ? 'dark' : 'light') : pref;

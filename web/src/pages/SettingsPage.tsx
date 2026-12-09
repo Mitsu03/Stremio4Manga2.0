@@ -157,6 +157,7 @@ interface ImportLibraryResult {
 // index.css from here on has to be added to each of these, and each has a second copy on the
 // sign-in page. Two named palettes is a feature; nine is a maintenance surface.
 const themeOptions: Array<{ value: ThemePreference; label: string }> = [
+  { value: 'black', label: 'Use the black theme' },
   { value: 'system', label: 'Use device theme' },
   { value: 'light', label: 'Use light theme' },
   { value: 'dark', label: 'Use dark theme' },
